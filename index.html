@@ -1,0 +1,3606 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BATAVIA EXCLUSIVE KOST</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --navy: #0D1B2A;
+      --navy-mid: #16283D;
+      --navy-light: #223B58;
+      --brand-blue: #2D61AC;
+      --gold: #C9A227;
+      --gold-light: #E3C15A;
+      --gold-soft: rgba(201, 162, 39, 0.12);
+      --white: #FFFFFF;
+      --bg: #F4F6F9;
+      --surface: #FFFFFF;
+      --border: #E2E8F0;
+      --text: #0F172A;
+      --muted: #64748B;
+      --success: #0F766E;
+      --success-bg: #CCFBF1;
+      --danger: #B91C1C;
+      --danger-bg: #FEE2E2;
+      --warning: #B45309;
+      --warning-bg: #FEF3C7;
+      --wa-green: #16A34A;
+      --wa-green-dark: #15803D;
+      --radius: 14px;
+      --shadow: 0 4px 18px rgba(13, 27, 42, 0.06);
+      --shadow-lg: 0 18px 42px rgba(13, 27, 42, 0.16);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    .serif { font-family: 'Playfair Display', Georgia, serif; }
+    .hidden { display: none !important; }
+
+    /* ================= LOADING & TOAST ================= */
+    #loadingOverlay {
+      position: fixed; inset: 0; background: rgba(13, 27, 42, 0.45);
+      backdrop-filter: blur(3px); z-index: 9999;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .loader-box {
+      background: var(--white); padding: 22px 30px; border-radius: 14px;
+      display: flex; align-items: center; gap: 14px; box-shadow: var(--shadow-lg);
+      border: 1px solid rgba(201, 162, 39, 0.35);
+    }
+    .spinner {
+      width: 26px; height: 26px; border: 3px solid var(--border);
+      border-top-color: var(--gold); border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    #toastContainer {
+      position: fixed; top: 20px; right: 20px; z-index: 9998;
+      display: flex; flex-direction: column; gap: 10px; max-width: 360px;
+    }
+    .toast {
+      padding: 13px 16px; border-radius: 12px; color: #fff; font-size: 13px; font-weight: 500;
+      box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: 10px;
+      animation: slideIn 0.25s ease;
+    }
+    .toast.success { background: #0F766E; border-left: 4px solid var(--gold-light); }
+    .toast.error { background: #B91C1C; border-left: 4px solid #FCA5A5; }
+    .toast.info { background: var(--navy); border-left: 4px solid var(--gold); }
+    @keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+
+    /* ================= LOGIN SCREEN ================= */
+    #loginScreen {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at top right, #1D3557 0%, var(--navy) 55%, #07101B 100%);
+    }
+    .login-card {
+      width: 100%; max-width: 420px; background: var(--white); border-radius: 20px;
+      overflow: hidden; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.38);
+      border: 1px solid rgba(201, 162, 39, 0.35);
+    }
+    .login-brand {
+      background: linear-gradient(145deg, var(--navy) 0%, #172B44 100%);
+      padding: 30px 26px 24px; text-align: center; position: relative;
+      border-bottom: 3px solid var(--gold);
+    }
+    .login-logo-wrap {
+      width: 126px; height: 122px; margin: 0 auto 12px; border-radius: 16px;
+      overflow: hidden; border: 2px solid rgba(201, 162, 39, 0.75);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3); background: var(--brand-blue);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .login-logo-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .login-brand h1 { color: var(--white); font-size: 20px; letter-spacing: 1.5px; }
+    .login-brand p { color: var(--gold-light); font-size: 11px; letter-spacing: 2.2px; text-transform: uppercase; margin-top: 4px; }
+    .login-body { padding: 28px 28px 30px; }
+    .login-body h2 { font-size: 17px; color: var(--navy); margin-bottom: 4px; }
+    .login-body .sub { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+
+    /* ================= LAYOUT ================= */
+    #appShell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 264px; background: var(--navy); color: var(--white);
+      display: flex; flex-direction: column; position: fixed; inset: 0 auto 0 0;
+      z-index: 200; transition: transform 0.25s ease;
+      border-right: 1px solid rgba(201, 162, 39, 0.22);
+    }
+    .sidebar-header {
+      padding: 20px 18px; border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex; align-items: center; gap: 12px;
+    }
+    .sidebar-logo {
+      width: 48px; height: 48px; border-radius: 10px; overflow: hidden; flex-shrink: 0;
+      border: 1.5px solid var(--gold); background: var(--brand-blue);
+    }
+    .sidebar-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .sidebar-brand-txt .name { font-size: 14px; font-weight: 700; letter-spacing: 0.7px; color: var(--white); line-height: 1.2; }
+    .sidebar-brand-txt .tag { font-size: 10px; color: var(--gold-light); letter-spacing: 1.6px; text-transform: uppercase; margin-top: 2px; }
+
+    .sidebar-nav { padding: 18px 12px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+    .nav-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; color: rgba(255,255,255,0.42); padding: 8px 12px 4px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+      border-radius: 10px; color: rgba(255, 255, 255, 0.78); cursor: pointer;
+      font-size: 14px; font-weight: 500; border: 1px solid transparent;
+      background: transparent; width: 100%; text-align: left; transition: all 0.2s;
+    }
+    .nav-item:hover { background: rgba(255, 255, 255, 0.07); color: var(--white); }
+    .nav-item.active {
+      background: linear-gradient(90deg, rgba(201, 162, 39, 0.22), rgba(201, 162, 39, 0.06));
+      color: var(--gold-light); border-color: rgba(201, 162, 39, 0.4); font-weight: 600;
+    }
+    .nav-icon { width: 20px; text-align: center; font-size: 16px; }
+
+    .sidebar-footer {
+      padding: 14px 16px; border-top: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(0, 0, 0, 0.16);
+    }
+    .user-chip { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .avatar {
+      width: 36px; height: 36px; border-radius: 50%; background: var(--gold);
+      color: var(--navy); font-weight: 700; display: flex; align-items: center; justify-content: center;
+      font-size: 14px; flex-shrink: 0;
+    }
+    .user-meta .uname { font-size: 13px; font-weight: 600; color: var(--white); }
+    .user-meta .urole { font-size: 11px; color: var(--gold-light); font-weight: 600; letter-spacing: 0.8px; }
+
+    .sidebar-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(13, 27, 42, 0.5); z-index: 190;
+    }
+
+    .main-area { flex: 1; margin-left: 264px; display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      background: var(--white); border-bottom: 1px solid var(--border);
+      padding: 14px 24px; display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; position: sticky; top: 0; z-index: 100;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .menu-toggle {
+      display: none; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 8px; width: 38px; height: 38px; font-size: 18px; cursor: pointer; color: var(--navy);
+    }
+    .page-title { font-size: 18px; font-weight: 700; color: var(--navy); }
+    .page-subtitle { font-size: 12px; color: var(--muted); }
+    .topbar-right { display: flex; align-items: center; gap: 10px; }
+    .date-pill {
+      background: var(--bg); border: 1px solid var(--border); padding: 6px 12px;
+      border-radius: 999px; font-size: 12px; color: var(--muted); font-weight: 500;
+    }
+
+    .content { padding: 24px; max-width: 1400px; width: 100%; margin: 0 auto; }
+
+    /* ================= BUTTONS & FORMS ================= */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 9px 16px; border-radius: 9px; font-size: 13px; font-weight: 600;
+      cursor: pointer; border: 1px solid transparent; transition: all 0.18s; font-family: inherit;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--navy); color: var(--white); }
+    .btn-primary:hover { background: var(--navy-light); }
+    .btn-gold { background: var(--gold); color: var(--navy); }
+    .btn-gold:hover { background: var(--gold-light); }
+    .btn-outline { background: var(--white); color: var(--navy); border-color: var(--border); }
+    .btn-outline:hover { border-color: var(--navy); background: var(--bg); }
+    .btn-danger { background: var(--danger); color: var(--white); }
+    .btn-danger:hover { background: #991B1B; }
+    .btn-success { background: var(--success); color: var(--white); }
+    .btn-success:hover { background: #115E59; }
+    .btn-wa { background: var(--wa-green); color: var(--white); }
+    .btn-wa:hover { background: var(--wa-green-dark); }
+    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 7px; }
+    .btn-block { width: 100%; }
+
+    .form-group { margin-bottom: 14px; }
+    .form-label { display: block; font-size: 12px; font-weight: 600; color: var(--navy); margin-bottom: 5px; }
+    .form-control {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 9px;
+      font-size: 13.5px; font-family: inherit; color: var(--text); background: var(--white);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .form-control:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-soft); }
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .form-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+
+    /* ================= LOGO UPLOAD BOX ================= */
+    .logo-upload-box {
+      display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+      padding: 14px 16px; border-radius: 12px; border: 1.5px dashed #CBD5E1;
+      background: #F8FAFC;
+    }
+    .logo-preview-thumb {
+      width: 84px; height: 84px; border-radius: 12px; overflow: hidden; flex-shrink: 0;
+      border: 2px solid var(--gold); background: var(--brand-blue);
+      box-shadow: 0 4px 12px rgba(13, 27, 42, 0.12);
+    }
+    .logo-preview-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .logo-upload-info { flex: 1; min-width: 200px; }
+    .logo-upload-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+
+    /* ================= CARDS & BADGES ================= */
+    .card {
+      background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border);
+      box-shadow: var(--shadow); padding: 20px; margin-bottom: 20px;
+    }
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+      gap: 10px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .card-title { font-size: 15px; font-weight: 700; color: var(--navy); display: flex; align-items: center; gap: 8px; }
+    .card-title::before { content: ''; width: 4px; height: 16px; background: var(--gold); border-radius: 4px; display: inline-block; }
+
+    .badge {
+      display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase;
+    }
+    .badge-terisi { background: #E0F2FE; color: #0369A1; }
+    .badge-available { background: var(--success-bg); color: var(--success); }
+    .badge-maintenance { background: var(--warning-bg); color: var(--warning); }
+    .badge-lunas { background: var(--success-bg); color: var(--success); }
+    .badge-cicilan { background: var(--warning-bg); color: var(--warning); }
+    .badge-belum { background: var(--danger-bg); color: var(--danger); }
+    .badge-neutral { background: #F1F5F9; color: #475569; }
+    .badge-in { background: var(--success-bg); color: var(--success); }
+    .badge-out { background: var(--danger-bg); color: var(--danger); }
+    .badge-void { background: #E2E8F0; color: #64748B; text-decoration: line-through; }
+
+    /* ================= STAT CARDS ================= */
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 22px; }
+    .stat-card {
+      background: var(--white); border-radius: var(--radius); padding: 18px 20px;
+      border: 1px solid var(--border); box-shadow: var(--shadow); position: relative; overflow: hidden;
+    }
+    .stat-card::after {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--navy);
+    }
+    .stat-card.gold::after { background: var(--gold); }
+    .stat-card.green::after { background: var(--success); }
+    .stat-card.red::after { background: var(--danger); }
+    .stat-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); }
+    .stat-value { font-size: 24px; font-weight: 700; color: var(--navy); margin-top: 6px; }
+    .stat-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    /* ================= ROOM CARDS (SLIDE 1) ================= */
+    .toolbar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+      gap: 12px; margin-bottom: 18px;
+    }
+    .filter-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--white); color: var(--muted); font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .pill.active { background: var(--navy); color: var(--gold-light); border-color: var(--navy); }
+
+    .rooms-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); gap: 18px; }
+    .room-card {
+      background: var(--white); border-radius: var(--radius); border: 1px solid var(--border);
+      box-shadow: var(--shadow); overflow: hidden; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+      display: flex; flex-direction: column;
+    }
+    .room-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); border-color: var(--gold); }
+    .room-card-top {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+      color: var(--white); padding: 15px 18px; display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 2px solid var(--gold);
+    }
+    .room-no { font-size: 18px; font-weight: 700; letter-spacing: 0.5px; }
+    .room-type { font-size: 11px; color: var(--gold-light); margin-top: 2px; }
+    .room-card-body { padding: 16px 18px; flex: 1; display: flex; flex-direction: column; gap: 10px; }
+    .room-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+    .room-row .lbl { color: var(--muted); }
+    .room-row .val { font-weight: 600; color: var(--navy); text-align: right; }
+    .room-card-foot {
+      padding: 11px 18px; background: #F8FAFC; border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--navy); font-weight: 600;
+    }
+
+    /* ================= TABLES ================= */
+    .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; background: var(--white); }
+    thead th {
+      background: #F8FAFC; color: var(--navy); font-weight: 700; font-size: 11.5px;
+      text-transform: uppercase; letter-spacing: 0.5px; text-align: left;
+      padding: 11px 14px; border-bottom: 1px solid var(--border); white-space: nowrap;
+    }
+    tbody td { padding: 11px 14px; border-bottom: 1px solid #F1F5F9; vertical-align: middle; }
+    tbody tr:hover { background: #FAFBFD; }
+    tr.clickable { cursor: pointer; }
+    .text-right { text-align: right; }
+    .text-center { text-align: center; }
+    .text-muted { color: var(--muted); }
+    .text-success { color: var(--success); font-weight: 600; }
+    .text-danger { color: var(--danger); font-weight: 600; }
+    .empty-state { text-align: center; padding: 36px 20px; color: var(--muted); }
+
+    /* ================= SUB-TABS (ADMIN) ================= */
+    .subtabs {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px;
+      background: var(--white); padding: 8px; border-radius: 12px; border: 1px solid var(--border);
+    }
+    .subtab {
+      padding: 9px 15px; border-radius: 8px; border: none; background: transparent;
+      color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit;
+    }
+    .subtab:hover { background: var(--bg); color: var(--navy); }
+    .subtab.active { background: var(--navy); color: var(--gold-light); }
+
+    /* ================= MODAL (FIXED FLEX SCROLL SO FOOTER BUTTON ALWAYS VISIBLE) ================= */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(13, 27, 42, 0.58);
+      backdrop-filter: blur(2px); z-index: 500;
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal {
+      background: var(--white); border-radius: 16px; width: 100%; max-width: 680px;
+      max-height: 92vh; display: flex; flex-direction: column; box-shadow: var(--shadow-lg);
+      overflow: hidden; border: 1px solid rgba(201, 162, 39, 0.35);
+    }
+    .modal.modal-lg { max-width: 840px; }
+    .modal.modal-sm { max-width: 460px; }
+    .modal-head {
+      flex-shrink: 0;
+      background: var(--navy); color: var(--white); padding: 16px 22px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 2px solid var(--gold);
+    }
+    .modal-head h3 { font-size: 16px; font-weight: 700; }
+    .modal-close {
+      background: rgba(255,255,255,0.12); color: var(--white); border: none;
+      width: 30px; height: 30px; border-radius: 8px; cursor: pointer; font-size: 18px; line-height: 1;
+    }
+    /* Penting: form di dalam modal harus flex column + min-height:0 agar .modal-body scroll dan tombol Simpan di .modal-foot selalu tampil */
+    .modal > form {
+      display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden;
+    }
+    .modal-body {
+      padding: 20px 22px; overflow-y: auto; flex: 1; min-height: 0;
+      -webkit-overflow-scrolling: touch;
+    }
+    .modal-foot {
+      flex-shrink: 0;
+      padding: 14px 22px; background: #F8FAFC; border-top: 1px solid var(--border);
+      display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap;
+    }
+
+    .detail-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .detail-item { background: #F8FAFC; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--border); }
+    .detail-item .k { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .detail-item .v { font-size: 13.5px; font-weight: 600; color: var(--navy); margin-top: 3px; word-break: break-word; }
+
+    .dashboard-split { display: grid; grid-template-columns: 1.35fr 1fr; gap: 20px; margin-bottom: 20px; }
+    .chart-box { position: relative; height: 270px; width: 100%; }
+
+    .readonly-banner {
+      background: #FFFBEB; border: 1px solid #FDE68A; color: #92400E;
+      padding: 10px 14px; border-radius: 10px; font-size: 12.5px; margin-bottom: 18px;
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    /* ================= RECEIPT JPG PREVIEW ================= */
+    .receipt-preview-stage {
+      background: #E2E8F0; border-radius: 12px; padding: 14px;
+      display: flex; justify-content: center; align-items: center;
+    }
+    .receipt-preview-stage img {
+      max-width: 100%; max-height: 54vh; border-radius: 8px;
+      box-shadow: 0 12px 30px rgba(13, 27, 42, 0.22); display: block;
+    }
+    .receipt-meta-bar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+      gap: 8px; margin-top: 12px; padding: 10px 12px; border-radius: 9px;
+      background: #F8FAFC; border: 1px solid var(--border); font-size: 12px; color: var(--muted);
+    }
+
+    /* ================= PRINT AREA ================= */
+    #printArea { display: none; }
+    @media print {
+      body * { visibility: hidden !important; }
+      #printArea, #printArea * { visibility: visible !important; }
+      #printArea {
+        display: block !important; position: absolute; inset: 0; width: 100%;
+        background: #fff; padding: 20px; color: #000;
+      }
+    }
+
+    /* ================= RESPONSIVE ================= */
+    @media (max-width: 1024px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .dashboard-split { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 820px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-backdrop.open { display: block; }
+      .main-area { margin-left: 0; }
+      .menu-toggle { display: inline-flex; align-items: center; justify-content: center; }
+      .date-pill { display: none; }
+      .content { padding: 16px; }
+      .form-grid, .form-grid-3, .detail-grid { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Global Loading Overlay -->
+<div id="loadingOverlay" class="hidden">
+  <div class="loader-box">
+    <div class="spinner"></div>
+    <span id="loadingText" style="font-size:13.5px;font-weight:600;color:#0D1B2A;">Memuat data...</span>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div id="toastContainer"></div>
+
+<!-- Printable Container -->
+<div id="printArea"></div>
+
+<!-- ====================================================================== -->
+<!-- LOGIN SCREEN                                                           -->
+<!-- ====================================================================== -->
+<section id="loginScreen">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="login-logo-wrap" id="loginLogoContainer"></div>
+      <h1 class="serif" id="loginKostName">BATAVIA EXCLUSIVE KOST</h1>
+      <p>Residence Management System</p>
+    </div>
+    <div class="login-body">
+      <h2>Masuk ke Aplikasi</h2>
+      <p class="sub">Silakan masukkan akun Admin, Pengurus, atau Penghuni Anda.</p>
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label class="form-label" for="loginUsername">Username</label>
+          <input type="text" id="loginUsername" class="form-control" placeholder="Masukkan username" autocomplete="username" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" class="form-control" placeholder="Masukkan password" autocomplete="current-password" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" style="padding:11px;margin-top:6px;">
+          Masuk Sekarang
+        </button>
+      </form>
+      <p style="font-size:11.5px;color:#64748B;text-align:center;margin-top:18px;" id="loginContactFooter">
+        Sistem Manajemen Kost Terintegrasi
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================================== -->
+<!-- MAIN APPLICATION SHELL                                                 -->
+<!-- ====================================================================== -->
+<div id="appShell" class="hidden">
+  <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar(false)"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo" id="sidebarLogoContainer"></div>
+      <div class="sidebar-brand-txt">
+        <div class="name serif" id="sidebarKostName">BATAVIA</div>
+        <div class="tag">Exclusive Kost</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-label">Menu Utama</div>
+      <button class="nav-item active" id="nav-slide1" onclick="switchSlide('slide1')">
+        <span class="nav-icon">🛏️</span>
+        <span>Penghuni Kamar</span>
+      </button>
+      <button class="nav-item hidden" id="nav-slide2" onclick="switchSlide('slide2')">
+        <span class="nav-icon">📊</span>
+        <span>Dashboard Pengurus</span>
+      </button>
+      <button class="nav-item hidden" id="nav-slide3" onclick="switchSlide('slide3')">
+        <span class="nav-icon">⚙️</span>
+        <span>Admin Panel</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="avatar" id="userAvatar">A</div>
+        <div class="user-meta">
+          <div class="uname" id="userDisplayName">User</div>
+          <div class="urole" id="userDisplayRole">ROLE</div>
+        </div>
+      </div>
+      <button class="btn btn-outline btn-sm btn-block" style="background:rgba(255,255,255,0.08);color:#fff;border-color:rgba(255,255,255,0.2);" onclick="handleLogout()">
+        Keluar Akun
+      </button>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" onclick="toggleSidebar(true)" aria-label="Buka menu">☰</button>
+        <div>
+          <div class="page-title" id="topbarTitle">Penghuni Kamar</div>
+          <div class="page-subtitle" id="topbarSub">Informasi kamar, penghuni, dan pembayaran secara individual</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span class="date-pill" id="topbarDate">Jakarta</span>
+        <button class="btn btn-outline btn-sm" onclick="refreshAllData()">↻ Muat Ulang</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- ================================================================ -->
+      <!-- SLIDE 1 — PENGHUNI KAMAR                                         -->
+      <!-- ================================================================ -->
+      <section id="slide1">
+        <div class="toolbar" id="slide1Toolbar">
+          <div class="filter-pills">
+            <button class="pill active" onclick="setRoomFilter('ALL', this)">Semua Kamar</button>
+            <button class="pill" onclick="setRoomFilter('TERISI', this)">Terisi</button>
+            <button class="pill" onclick="setRoomFilter('AVAILABLE', this)">Available</button>
+            <button class="pill" onclick="setRoomFilter('MAINTENANCE', this)">Maintenance</button>
+          </div>
+          <input type="text" id="roomSearchInput" class="form-control" style="max-width:260px;" placeholder="Cari nomor kamar / penghuni..." oninput="renderSlide1()" />
+        </div>
+        <div id="residentPortal" class="hidden"></div>
+        <div id="roomsGrid" class="rooms-grid"></div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SLIDE 2 — DASHBOARD PENGURUS (READ-ONLY)                         -->
+      <!-- ================================================================ -->
+      <section id="slide2" class="hidden">
+        <div id="pengurusReadonlyNotice" class="readonly-banner hidden">
+          <span>🔒</span>
+          <span><strong>Mode Pengurus (Read-Only):</strong> Anda dapat memantau seluruh statistik, kamar, keuangan, dan laporan. Perubahan data hanya dapat dilakukan oleh Admin.</span>
+        </div>
+
+        <!-- A. KARTU STATISTIK (6 KARTU) -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total Kamar</div>
+            <div class="stat-value" id="statTotalKamar">0</div>
+            <div class="stat-sub" id="statMaintInfo">Unit terdaftar</div>
+          </div>
+          <div class="stat-card gold">
+            <div class="stat-label">Kamar Terisi</div>
+            <div class="stat-value" id="statKamarTerisi">0</div>
+            <div class="stat-sub" id="statOkupansi">Okupansi 0%</div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-label">Kamar Kosong</div>
+            <div class="stat-value" id="statKamarKosong">0</div>
+            <div class="stat-sub">Status AVAILABLE siap huni</div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-label">Total Uang Masuk</div>
+            <div class="stat-value" id="statUangMasuk">Rp 0</div>
+            <div class="stat-sub" id="statMasukBulanIni">Bulan ini: Rp 0</div>
+          </div>
+          <div class="stat-card red">
+            <div class="stat-label">Total Pengeluaran</div>
+            <div class="stat-value" id="statPengeluaran">Rp 0</div>
+            <div class="stat-sub" id="statKeluarBulanIni">Bulan ini: Rp 0</div>
+          </div>
+          <div class="stat-card gold">
+            <div class="stat-label">Sisa Saldo</div>
+            <div class="stat-value" id="statSisaSaldo">Rp 0</div>
+            <div class="stat-sub" id="statSaldoAwalSub">Saldo awal: Rp 0</div>
+          </div>
+        </div>
+
+        <!-- C. INFORMASI KEUANGAN & GRAFIK -->
+        <div class="dashboard-split">
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-header">
+              <div class="card-title">Grafik Pemasukan & Pengeluaran (6 Bulan Terakhir)</div>
+            </div>
+            <div class="chart-box">
+              <canvas id="financeChart"></canvas>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-header">
+              <div class="card-title">Ringkasan Keuangan & Transaksi Terbaru</div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+              <div class="detail-item">
+                <div class="k">Pemasukan Bulan Ini</div>
+                <div class="v text-success" id="dashMasukBulan">Rp 0</div>
+              </div>
+              <div class="detail-item">
+                <div class="k">Pengeluaran Bulan Ini</div>
+                <div class="v text-danger" id="dashKeluarBulan">Rp 0</div>
+              </div>
+            </div>
+            <div class="detail-item" style="margin-bottom:14px;background:#0D1B2A;color:#fff;border-color:#C9A227;">
+              <div class="k" style="color:#E3C15A;">Saldo Kas Saat Ini</div>
+              <div class="v" style="color:#fff;font-size:18px;" id="dashSaldoNow">Rp 0</div>
+            </div>
+            <div id="recentTrxList" style="display:flex;flex-direction:column;gap:8px;max-height:175px;overflow-y:auto;"></div>
+          </div>
+        </div>
+
+        <!-- B. INFORMASI KAMAR -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Informasi Kamar (Klik Baris untuk Detail)</div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <label for="dashPaymentPeriod" style="font-size:12px;font-weight:600;">Periode sewa:</label>
+              <input type="month" id="dashPaymentPeriod" class="form-control" style="width:auto;min-width:150px;" onchange="changePaymentPeriod(this.value)" />
+            </div>
+            <div class="filter-pills">
+              <button class="pill active" onclick="setDashRoomFilter('ALL', this)">Semua</button>
+              <button class="pill" onclick="setDashRoomFilter('TERISI', this)">Kamar Terisi</button>
+              <button class="pill" onclick="setDashRoomFilter('AVAILABLE', this)">Kamar Kosong</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>No. Kamar</th>
+                  <th>Tipe</th>
+                  <th>Status Kamar</th>
+                  <th>Nama Penghuni</th>
+                  <th class="text-right">Harga Sewa</th>
+                  <th>Status Pembayaran</th>
+                </tr>
+              </thead>
+              <tbody id="dashRoomsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- D. RIWAYAT TRANSAKSI -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Riwayat Transaksi Keuangan</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input type="date" id="trxFilterDate" class="form-control" style="width:auto;" onchange="renderDashTransactions()" />
+              <select id="trxFilterMonth" class="form-control" style="width:auto;" onchange="renderDashTransactions()">
+                <option value="">Semua Bulan</option>
+                <option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option>
+                <option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option>
+                <option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option>
+                <option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option>
+              </select>
+              <select id="trxFilterYear" class="form-control" style="width:auto;" onchange="renderDashTransactions()">
+                <option value="">Semua Tahun</option>
+              </select>
+              <button class="btn btn-outline btn-sm" onclick="resetDashTrxFilter()">Reset</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Jenis</th>
+                  <th>Kategori</th>
+                  <th>Keterangan</th>
+                  <th class="text-right">Nominal</th>
+                  <th>Petugas</th>
+                </tr>
+              </thead>
+              <tbody id="dashTrxBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- AKSES LAPORAN UNTUK PENGURUS -->
+        <div class="card" id="pengurusReportCard">
+          <div class="card-header">
+            <div class="card-title">Laporan Keuangan & Okupansi</div>
+            <button class="btn btn-gold btn-sm" onclick="openReportSectionForPengurus()">Buka Filter & Cetak Laporan</button>
+          </div>
+          <p class="text-muted" style="font-size:13px;">Pengurus dapat menyaring laporan harian, bulanan, tahunan, maupun rentang tanggal serta mencetak atau mengunduh PDF laporan resmi.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SLIDE 3 — ADMIN PANEL (AKSES PENUH)                              -->
+      <!-- ================================================================ -->
+      <section id="slide3" class="hidden">
+        <div class="subtabs" id="adminSubtabs">
+          <button class="subtab active" data-tab="kamar" onclick="switchAdminTab('kamar', this)">A. Kamar</button>
+          <button class="subtab" data-tab="penghuni" onclick="switchAdminTab('penghuni', this)">B. Penghuni</button>
+          <button class="subtab" data-tab="pembayaran" onclick="switchAdminTab('pembayaran', this)">C. Pembayaran</button>
+          <button class="subtab" data-tab="keuangan" onclick="switchAdminTab('keuangan', this)">D. Keuangan</button>
+          <button class="subtab" data-tab="laporan" onclick="switchAdminTab('laporan', this)">E. Laporan</button>
+          <button class="subtab" data-tab="pengaturan" onclick="switchAdminTab('pengaturan', this)">F. Pengaturan</button>
+        </div>
+
+        <!-- 3A. MANAJEMEN KAMAR -->
+        <div id="admin-kamar" class="admin-panel">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Manajemen Data Kamar</div>
+              <button class="btn btn-gold btn-sm" onclick="openRoomModal()">+ Tambah Kamar</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>No. Kamar</th>
+                    <th>Tipe</th>
+                    <th class="text-right">Harga Sewa</th>
+                    <th>Fasilitas</th>
+                    <th>Kondisi</th>
+                    <th>Status</th>
+                    <th class="text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="adminRoomsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3B. MANAJEMEN PENGHUNI -->
+        <div id="admin-penghuni" class="admin-panel hidden">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Manajemen Penghuni & Arsip</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <select id="adminTenantStatusFilter" class="form-control" style="width:auto;" onchange="renderAdminTenants()">
+                  <option value="AKTIF">Penghuni Aktif</option>
+                  <option value="KELUAR">Arsip / Riwayat Keluar</option>
+                  <option value="ALL">Semua Penghuni</option>
+                </select>
+                <button class="btn btn-gold btn-sm" onclick="openTenantModal()">+ Tambah Penghuni</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nama Penghuni</th>
+                    <th>Kamar</th>
+                    <th>No. HP / WA</th>
+                    <th>Mulai / Akhir Sewa</th>
+                    <th>Status</th>
+                    <th class="text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="adminTenantsBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Bukti Transfer dari Penghuni</div></div>
+            <div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Kamar / Penghuni</th><th>Periode</th><th>Nominal</th><th>Bukti</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="adminProofBody"></tbody></table></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Komplain & Keluhan Penghuni</div></div>
+            <div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Kamar / Penghuni</th><th>Keluhan</th><th>Pesan</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="adminComplaintBody"></tbody></table></div>
+          </div>
+        </div>
+
+        <!-- 3C. MANAJEMEN PEMBAYARAN -->
+        <div id="admin-pembayaran" class="admin-panel hidden">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Pemantauan Tagihan Per Periode (<span id="billingMonthLabel"></span>)</div>
+                <label for="adminPaymentPeriod" style="font-size:12px;font-weight:600;display:block;margin-top:6px;">Pilih periode sewa</label>
+                <input type="month" id="adminPaymentPeriod" class="form-control" style="width:auto;min-width:160px;" onchange="changePaymentPeriod(this.value)" />
+              </div>
+              <button class="btn btn-gold btn-sm" onclick="openPaymentModal()">+ Catat Pembayaran</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Kamar</th>
+                    <th>Penghuni</th>
+                    <th class="text-right">Tarif Sewa</th>
+                    <th class="text-right">Sudah Dibayar</th>
+                    <th class="text-right">Sisa Tagihan</th>
+                    <th>Status</th>
+                    <th class="text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="adminBillingBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Riwayat Pembayaran & Kwitansi JPG (Siap Kirim WhatsApp)</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <select id="payFilterRoom" class="form-control" style="width:auto;" onchange="renderAdminPaymentsHistory()">
+                  <option value="">Semua Kamar</option>
+                </select>
+                <input type="month" id="payFilterPeriode" class="form-control" style="width:auto;" onchange="renderAdminPaymentsHistory()" />
+                <button class="btn btn-outline btn-sm" onclick="resetPayHistoryFilter()">Reset</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID / Tanggal</th>
+                    <th>Kamar</th>
+                    <th>Penghuni</th>
+                    <th>Periode</th>
+                    <th>Metode</th>
+                    <th class="text-right">Nominal</th>
+                    <th class="text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="adminPaymentsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3D. MANAJEMEN KEUANGAN -->
+        <div id="admin-keuangan" class="admin-panel hidden">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Pencatatan Pemasukan & Pengeluaran</div>
+              <button class="btn btn-gold btn-sm" onclick="openTransactionModal()">+ Catat Transaksi</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Tanggal</th>
+                    <th>Jenis</th>
+                    <th>Kategori</th>
+                    <th>Keterangan</th>
+                    <th class="text-right">Nominal</th>
+                    <th>Petugas</th>
+                    <th class="text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="adminTrxBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3E. LAPORAN -->
+        <div id="admin-laporan" class="admin-panel hidden">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Filter Laporan Keuangan & Operasional</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-outline btn-sm" onclick="printCurrentReport()">🖨️ Cetak Laporan</button>
+                <button class="btn btn-gold btn-sm" onclick="downloadReportPdf()">📄 Ekspor PDF</button>
+              </div>
+            </div>
+            <div class="form-grid-3" style="align-items:end;">
+              <div class="form-group">
+                <label class="form-label">Jenis Filter</label>
+                <select id="repMode" class="form-control" onchange="toggleReportInputs()">
+                  <option value="bulanan">Bulanan</option>
+                  <option value="harian">Harian</option>
+                  <option value="tahunan">Tahunan</option>
+                  <option value="rentang">Rentang Tanggal</option>
+                </select>
+              </div>
+              <div class="form-group" id="repInputBulanWrap">
+                <label class="form-label">Pilih Bulan</label>
+                <input type="month" id="repBulan" class="form-control" />
+              </div>
+              <div class="form-group hidden" id="repInputHariWrap">
+                <label class="form-label">Pilih Tanggal</label>
+                <input type="date" id="repTanggal" class="form-control" />
+              </div>
+              <div class="form-group hidden" id="repInputTahunWrap">
+                <label class="form-label">Pilih Tahun</label>
+                <input type="number" id="repTahun" class="form-control" min="2020" max="2099" />
+              </div>
+              <div class="form-group hidden" id="repInputRentangWrap">
+                <label class="form-label">Rentang Tanggal</label>
+                <div style="display:flex;gap:6px;">
+                  <input type="date" id="repDari" class="form-control" />
+                  <input type="date" id="repSampai" class="form-control" />
+                </div>
+              </div>
+              <div class="form-group">
+                <button class="btn btn-primary btn-block" onclick="loadReport()">Tampilkan Laporan</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="reportOutputWrap"></div>
+        </div>
+
+        <!-- 3F. PENGATURAN -->
+        <div id="admin-pengaturan" class="admin-panel hidden">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Identitas Kost, Upload Logo & Saldo Awal</div>
+            </div>
+            <form onsubmit="handleSaveSettings(event)">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label">Nama Kost</label>
+                  <input type="text" id="setNamaKost" class="form-control" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Saldo Awal Kas (Rp)</label>
+                  <input type="number" id="setSaldoAwal" class="form-control" step="1000" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Kontak Telepon / WhatsApp</label>
+                  <input type="text" id="setTelp" class="form-control" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Email Kost</label>
+                  <input type="email" id="setEmail" class="form-control" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Alamat Kost</label>
+                <input type="text" id="setAlamat" class="form-control" />
+              </div>
+
+              <!-- UPLOAD LOGO (BUKAN KODE URL) -->
+              <div class="form-group">
+                <label class="form-label">Logo Kost (Upload File Gambar JPG / PNG / WebP)</label>
+                <div class="logo-upload-box">
+                  <div class="logo-preview-thumb" id="settingsLogoPreview"></div>
+                  <div class="logo-upload-info">
+                    <div style="font-size:13px;font-weight:600;color:#0D1B2A;" id="logoUploadStatus">Menggunakan logo bawaan Batavia Exclusive Kost</div>
+                    <div style="font-size:11.5px;color:#64748B;margin-top:2px;">Gambar otomatis dikompresi (maks. 280×280 px) agar ringan, stabil di Google Spreadsheet, dan tampil tajam pada Login, Sidebar & Kwitansi JPG.</div>
+                    <input type="file" id="setLogoFile" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="handleLogoFileSelect(event)" />
+                    <div class="logo-upload-actions">
+                      <button type="button" class="btn btn-gold btn-sm" onclick="document.getElementById('setLogoFile').click()">📁 Upload Logo</button>
+                      <button type="button" class="btn btn-outline btn-sm" onclick="resetLogoToDefault()">↺ Reset ke Logo Bawaan</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary">💾 Simpan Pengaturan</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Manajemen Akun Pengguna & Hak Akses</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-outline btn-sm" onclick="handleProvisionTenantAccounts()">Buat Akun Otomatis Penghuni</button><button class="btn btn-gold btn-sm" onclick="openUserModal()">+ Tambah Akun</button></div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Username</th>
+                    <th>Nama Lengkap</th>
+                    <th>Role</th>
+                    <th>Kamar Terkait</th>
+                    <th>Status</th>
+                    <th class="text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="adminUsersBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Log Aktivitas Sistem Terbaru</div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Waktu (WIB)</th>
+                    <th>Pengguna</th>
+                    <th>Aktivitas</th>
+                    <th>Keterangan</th>
+                  </tr>
+                </thead>
+                <tbody id="adminLogsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- ====================================================================== -->
+<!-- MODALS                                                                 -->
+<!-- ====================================================================== -->
+
+<!-- Modal Detail Kamar -->
+<div id="roomDetailModal" class="modal-overlay hidden">
+  <div class="modal modal-lg">
+    <div class="modal-head">
+      <h3 id="detailModalTitle">Detail Kamar</h3>
+      <button class="modal-close" onclick="closeModal('roomDetailModal')">×</button>
+    </div>
+    <div class="modal-body" id="roomDetailBody"></div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('roomDetailModal')">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Preview & Kirim Kwitansi JPG -->
+<div id="receiptModal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="receiptModalTitle">Kwitansi Pembayaran (JPG)</h3>
+      <button class="modal-close" onclick="closeModal('receiptModal')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="receipt-preview-stage">
+        <img id="receiptPreviewImg" alt="Preview Kwitansi Pembayaran JPG" />
+      </div>
+      <div class="receipt-meta-bar">
+        <span>📄 File: <strong id="receiptFileNameLabel" style="color:#0D1B2A;">-</strong></span>
+        <span>📱 WA Penghuni: <strong id="receiptWaLabel" style="color:#0F766E;">-</strong></span>
+      </div>
+      <p style="font-size:11.5px;color:#64748B;margin-top:8px;">
+        Tips: Klik <strong>Kirim via WhatsApp</strong> untuk mengunduh file JPG secara otomatis sekaligus membuka chat WhatsApp penghuni beserta pesan rincian pembayaran (tinggal lampirkan file JPG yang terunduh). Di smartphone, gunakan tombol <strong>Bagikan Langsung</strong> untuk mengirim file JPG langsung ke WhatsApp.
+      </p>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-outline" onclick="closeModal('receiptModal')">Tutup</button>
+      <button type="button" class="btn btn-outline" onclick="printReceiptImage()">🖨️ Cetak</button>
+      <button type="button" class="btn btn-gold" onclick="downloadReceiptJpg()">📥 Download JPG</button>
+      <button type="button" class="btn btn-primary hidden" id="receiptNativeShareBtn" onclick="shareReceiptNative()">📤 Bagikan Langsung</button>
+      <button type="button" class="btn btn-wa" onclick="sendReceiptToWhatsApp()">💬 Kirim via WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Form Kamar -->
+<div id="roomFormModal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="roomFormTitle">Tambah Kamar</h3>
+      <button class="modal-close" onclick="closeModal('roomFormModal')">×</button>
+    </div>
+    <form id="roomForm" onsubmit="handleSaveRoom(event)">
+      <div class="modal-body">
+        <input type="hidden" id="fRoomId" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Nomor Kamar *</label>
+            <input type="text" id="fRoomNomor" class="form-control" placeholder="Contoh: A-01 / 101" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Tipe Kamar *</label>
+            <input type="text" id="fRoomTipe" class="form-control" placeholder="Contoh: Exclusive Deluxe" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Harga Sewa / Bulan (Rp) *</label>
+            <input type="number" id="fRoomHarga" class="form-control" min="0" step="50000" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Status Kamar *</label>
+            <select id="fRoomStatus" class="form-control">
+              <option value="AVAILABLE">AVAILABLE</option>
+              <option value="MAINTENANCE">MAINTENANCE</option>
+              <option value="TERISI">TERISI</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Kondisi Kamar</label>
+            <input type="text" id="fRoomKondisi" class="form-control" placeholder="Baik / Baru Renovasi" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Fasilitas</label>
+            <input type="text" id="fRoomFasilitas" class="form-control" placeholder="AC, WiFi, KM Dalam, Water Heater" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Catatan Aset</label>
+          <textarea id="fRoomCatatan" class="form-control" rows="2" placeholder="Catatan inventaris kamar..."></textarea>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" onclick="closeModal('roomFormModal')">Batal</button>
+        <button type="submit" class="btn btn-primary">💾 Simpan Kamar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Form Penghuni (FIXED: Footer tombol Simpan Penghuni selalu tampil di bagian bawah modal) -->
+<div id="tenantFormModal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="tenantFormTitle">Tambah Penghuni</h3>
+      <button class="modal-close" onclick="closeModal('tenantFormModal')">×</button>
+    </div>
+    <form id="tenantForm" onsubmit="handleSaveTenant(event)">
+      <div class="modal-body">
+        <input type="hidden" id="fTenantId" />
+        <div class="form-grid">
+          <div class="form-group" id="fTenantRoomWrap">
+            <label class="form-label">Pilih Kamar (AVAILABLE) *</label>
+            <select id="fTenantRoom" class="form-control" required></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nama Lengkap *</label>
+            <input type="text" id="fTenantNama" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nomor HP / WhatsApp *</label>
+            <input type="text" id="fTenantHp" class="form-control" placeholder="0812xxxxxxxx" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Pekerjaan</label>
+            <input type="text" id="fTenantPekerjaan" class="form-control" placeholder="Karyawan / Mahasiswa" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Tanggal Mulai Menempati *</label>
+            <input type="date" id="fTenantMasuk" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Tanggal Akhir Sewa</label>
+            <input type="date" id="fTenantKeluar" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Kontak Darurat</label>
+            <input type="text" id="fTenantDarurat" class="form-control" placeholder="Nama & Nomor HP Keluarga" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Alamat Asal</label>
+            <input type="text" id="fTenantAlamat" class="form-control" />
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Catatan Tambahan</label>
+          <textarea id="fTenantCatatan" class="form-control" rows="2"></textarea>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" onclick="closeModal('tenantFormModal')">Batal</button>
+        <button type="submit" class="btn btn-gold" style="min-width:160px;">💾 Simpan Penghuni</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Aksi Penghuni (Pindah / Perpanjang / Keluar) -->
+<div id="tenantActionModal" class="modal-overlay hidden">
+  <div class="modal modal-sm">
+    <div class="modal-head">
+      <h3 id="tenantActionTitle">Aksi Penghuni</h3>
+      <button class="modal-close" onclick="closeModal('tenantActionModal')">×</button>
+    </div>
+    <form onsubmit="handleTenantAction(event)">
+      <div class="modal-body" id="tenantActionBody"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" onclick="closeModal('tenantActionModal')">Batal</button>
+        <button type="submit" class="btn btn-primary" id="tenantActionSubmitBtn">Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Form Pembayaran -->
+<div id="paymentFormModal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="paymentFormTitle">Catat Pembayaran Sewa</h3>
+      <button class="modal-close" onclick="closeModal('paymentFormModal')">×</button>
+    </div>
+    <form onsubmit="handleSavePayment(event)">
+      <div class="modal-body">
+        <input type="hidden" id="fPayId" />
+        <div class="form-grid">
+          <div class="form-group" id="fPayTenantWrap">
+            <label class="form-label">Penghuni & Kamar *</label>
+            <select id="fPayTenant" class="form-control" onchange="autoFillRentNominal()" required></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Periode Sewa (Bulan) *</label>
+            <input type="month" id="fPayPeriode" class="form-control" onchange="autoFillRentNominal()" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Tanggal Pembayaran *</label>
+            <input type="date" id="fPayTanggal" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nominal Pembayaran (Rp) *</label>
+            <input type="number" id="fPayNominal" class="form-control" min="1" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Metode Pembayaran *</label>
+            <select id="fPayMetode" class="form-control">
+              <option value="Transfer Bank">Transfer Bank</option>
+              <option value="QRIS">QRIS</option>
+              <option value="Tunai">Tunai</option>
+              <option value="E-Wallet">E-Wallet</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Keterangan</label>
+            <input type="text" id="fPayKeterangan" class="form-control" placeholder="Lunas / Cicilan 1 / dll." />
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" onclick="closeModal('paymentFormModal')">Batal</button>
+        <button type="submit" class="btn btn-primary">💾 Simpan Pembayaran</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Form Transaksi Keuangan -->
+<div id="trxFormModal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Catat Transaksi Keuangan</h3>
+      <button class="modal-close" onclick="closeModal('trxFormModal')">×</button>
+    </div>
+    <form onsubmit="handleSaveTransaction(event)">
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Tanggal Transaksi *</label>
+            <input type="date" id="fTrxTanggal" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Jenis Transaksi *</label>
+            <select id="fTrxJenis" class="form-control" onchange="populateTrxCategories()">
+              <option value="PENGELUARAN">PENGELUARAN</option>
+              <option value="PEMASUKAN">PEMASUKAN</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Kategori *</label>
+            <select id="fTrxKategori" class="form-control" required></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nominal (Rp) *</label>
+            <input type="number" id="fTrxNominal" class="form-control" min="1" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Keterangan *</label>
+          <input type="text" id="fTrxKeterangan" class="form-control" placeholder="Detail transaksi..." required />
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Bukti Transaksi / No. Referensi (Opsional)</label>
+          <input type="text" id="fTrxBukti" class="form-control" placeholder="Nomor nota atau referensi" />
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" onclick="closeModal('trxFormModal')">Batal</button>
+        <button type="submit" class="btn btn-primary">💾 Simpan Transaksi</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+
+<!-- Modal Kredensial Penghuni -->
+<div id="residentCredentialsModal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="residentCredentialsTitle">Akun Penghuni</h3>
+      <button class="modal-close" onclick="closeModal('residentCredentialsModal')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="alert alert-info" style="margin-bottom:14px;">
+        Simpan informasi ini dan sampaikan langsung kepada penghuni. Password hanya ditampilkan pada saat akun dibuat atau direset.
+      </div>
+      <div id="residentCredentialsContent"></div>
+    </div>
+    <div class="modal-foot" style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-outline" onclick="copyResidentCredentials()">Salin Kredensial</button>
+      <button class="btn btn-primary" onclick="closeModal('residentCredentialsModal')">Selesai</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Form User -->
+<div id="userFormModal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="userFormTitle">Tambah Akun Pengguna</h3>
+      <button class="modal-close" onclick="closeModal('userFormModal')">×</button>
+    </div>
+    <form onsubmit="handleSaveUser(event)">
+      <div class="modal-body">
+        <input type="hidden" id="fUserId" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Username *</label>
+            <input type="text" id="fUserUsername" class="form-control" placeholder="huruf kecil tanpa spasi" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nama Lengkap *</label>
+            <input type="text" id="fUserNama" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Role / Hak Akses *</label>
+            <select id="fUserRole" class="form-control" onchange="toggleUserRoomSelect()">
+              <option value="PENGHUNI">PENGHUNI</option>
+              <option value="PENGURUS">PENGURUS</option>
+              <option value="ADMIN">ADMIN</option>
+            </select>
+          </div>
+          <div class="form-group" id="fUserRoomWrap">
+            <label class="form-label">Kamar Milik Penghuni *</label>
+            <select id="fUserRoom" class="form-control"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" id="fUserPassLabel">Password *</label>
+            <input type="password" id="fUserPassword" class="form-control" placeholder="Minimal 6 karakter" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Status Akun</label>
+            <select id="fUserStatus" class="form-control">
+              <option value="AKTIF">AKTIF</option>
+              <option value="NONAKTIF">NONAKTIF</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" onclick="closeModal('userFormModal')">Batal</button>
+        <button type="submit" class="btn btn-primary">💾 Simpan Akun</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Konfirmasi -->
+<div id="confirmModal" class="modal-overlay hidden">
+  <div class="modal modal-sm">
+    <div class="modal-head">
+      <h3 id="confirmTitle">Konfirmasi</h3>
+      <button class="modal-close" onclick="closeModal('confirmModal')">×</button>
+    </div>
+    <div class="modal-body">
+      <p id="confirmMessage" style="font-size:14px;color:#334155;"></p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('confirmModal')">Batal</button>
+      <button class="btn btn-danger" id="confirmOkBtn">Ya, Lanjutkan</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  /**
+   * ==========================================================================
+   * BATAVIA EXCLUSIVE KOST — Frontend Controller
+   * ==========================================================================
+   */
+
+  const DEFAULT_LOGO_DATA_URI = "data:image/jpeg;base64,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";
+
+  const STATE = {
+    token: localStorage.getItem('btk_token') || '',
+    user: null,
+    settings: {
+      nama_kost: 'BATAVIA EXCLUSIVE KOST',
+      kontak_telp: '-',
+      kontak_email: '-',
+      alamat_kost: 'Jakarta, Indonesia',
+      saldo_awal: 0,
+      logo_data: ''
+    },
+    pendingLogoData: '',
+    serverDate: '',
+    currentMonth: '',
+    selectedPaymentPeriod: '',
+    dashboard: null,
+    rooms: [],
+    tenants: [],
+    payments: [],
+    transactions: [],
+    users: [],
+    logs: [],
+    resident: null,
+    transferProofs: [],
+    complaints: [],
+    roomFilter: 'ALL',
+    dashRoomFilter: 'ALL',
+    currentSlide: 'slide1',
+    currentAdminTab: 'kamar',
+    currentReport: null,
+    tenantActionCtx: null,
+    currentReceipt: null,
+    chartInstance: null
+  };
+
+  function getActiveLogoSrc(overrideData) {
+    const src = overrideData !== undefined ? overrideData : (STATE.settings.logo_data || '');
+    return (src && src.trim()) ? src.trim() : DEFAULT_LOGO_DATA_URI;
+  }
+
+  function getBrandLogoMarkup(overrideData) {
+    return '<img src="' + getActiveLogoSrc(overrideData) + '" alt="Logo Batavia Exclusive Kost" />';
+  }
+
+  /* ===================== HELPERS ===================== */
+  function escapeHtml(str) {
+    return String(str === null || str === undefined ? '' : str)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function formatRp(num) {
+    const n = Math.round(Number(num) || 0);
+    const neg = n < 0 ? '-' : '';
+    return neg + 'Rp ' + Math.abs(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  }
+
+  const NAMA_BULAN_ID = [
+    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+  ];
+
+  function formatPeriodeId(ym) {
+    if (!/^\d{4}-\d{2}$/.test(String(ym || ''))) return String(ym || '-');
+    const parts = String(ym).split('-');
+    const mIdx = Number(parts[1]) - 1;
+    return (NAMA_BULAN_ID[mIdx] || parts[1]) + ' ' + parts[0];
+  }
+
+  function formatTanggalId(ymd) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(ymd || ''))) return String(ymd || '-');
+    const parts = String(ymd).split('-');
+    const mIdx = Number(parts[1]) - 1;
+    return Number(parts[2]) + ' ' + (NAMA_BULAN_ID[mIdx] || parts[1]) + ' ' + parts[0];
+  }
+
+  function normalizeWaPhone(raw) {
+    let digits = String(raw || '').replace(/[^0-9]/g, '');
+    if (!digits) return '';
+    if (digits.startsWith('0')) digits = '62' + digits.substring(1);
+    else if (digits.startsWith('8')) digits = '62' + digits;
+    return digits;
+  }
+
+  function showLoading(text) {
+    document.getElementById('loadingText').textContent = text || 'Memproses...';
+    document.getElementById('loadingOverlay').classList.remove('hidden');
+  }
+
+  function hideLoading() {
+    document.getElementById('loadingOverlay').classList.add('hidden');
+  }
+
+  function showToast(msg, type) {
+    const wrap = document.getElementById('toastContainer');
+    const el = document.createElement('div');
+    el.className = 'toast ' + (type || 'info');
+    el.textContent = msg;
+    wrap.appendChild(el);
+    setTimeout(function() { el.remove(); }, 4000);
+  }
+
+  function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+  function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+  function showConfirm(title, message, onConfirm) {
+    document.getElementById('confirmTitle').textContent = title;
+    document.getElementById('confirmMessage').textContent = message;
+    const okBtn = document.getElementById('confirmOkBtn');
+    okBtn.onclick = function() {
+      closeModal('confirmModal');
+      onConfirm();
+    };
+    openModal('confirmModal');
+  }
+
+  function toggleSidebar(open) {
+    document.getElementById('sidebar').classList.toggle('open', open);
+    document.getElementById('sidebarBackdrop').classList.toggle('open', open);
+  }
+
+  // ================================================================
+  // GITHUB PAGES <-> GOOGLE APPS SCRIPT BRIDGE
+  // Komunikasi melalui iframe agar tidak terkena pembatasan CORS.
+  // ================================================================
+  const BTK_GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyvNwU0eWyssMB3-8RNRadIz_cfRgw4Q3KcqDEqMatTtBhby3xupjEmwVZ45iM2tzNW/exec';
+  const BTK_BRIDGE_URL = BTK_GAS_WEBAPP_URL + '?bridge=1';
+  let BTK_BRIDGE_READY = false;
+  let BTK_BRIDGE_SEQUENCE = 0;
+  const BTK_BRIDGE_PENDING = new Map();
+  const BTK_BRIDGE_QUEUE = [];
+
+  function getOrCreateGasBridge() {
+    let frame = document.getElementById('btkGasBridgeFrame');
+    if (!frame) {
+      frame = document.createElement('iframe');
+      frame.id = 'btkGasBridgeFrame';
+      frame.title = 'Batavia Apps Script Connection';
+      frame.setAttribute('aria-hidden', 'true');
+      frame.style.cssText = 'position:fixed;width:1px;height:1px;left:-10px;bottom:-10px;opacity:0;border:0;pointer-events:none;';
+      frame.src = BTK_BRIDGE_URL;
+      document.body.appendChild(frame);
+    }
+    return frame;
+  }
+
+  function btkDispatchBridgeQueue() {
+    if (!BTK_BRIDGE_READY) return;
+    const frame = getOrCreateGasBridge();
+    while (BTK_BRIDGE_QUEUE.length) {
+      const item = BTK_BRIDGE_QUEUE.shift();
+      try {
+        frame.contentWindow.postMessage({
+          type: 'BTK_CALL',
+          id: item.id,
+          fn: item.fn,
+          args: item.args
+        }, '*');
+      } catch (err) {
+        clearTimeout(item.timer);
+        BTK_BRIDGE_PENDING.delete(item.id);
+        item.reject(new Error('Tidak dapat menghubungi Google Apps Script: ' + err.message));
+      }
+    }
+  }
+
+  window.addEventListener('message', function(event) {
+    const frame = document.getElementById('btkGasBridgeFrame');
+    if (!frame || event.source !== frame.contentWindow || !event.data) return;
+
+    if (event.data.type === 'BTK_READY') {
+      BTK_BRIDGE_READY = true;
+      btkDispatchBridgeQueue();
+      return;
+    }
+
+    if (event.data.type !== 'BTK_RESULT') return;
+    const pending = BTK_BRIDGE_PENDING.get(String(event.data.id));
+    if (!pending) return;
+
+    clearTimeout(pending.timer);
+    BTK_BRIDGE_PENDING.delete(String(event.data.id));
+    if (event.data.ok) {
+      pending.resolve(event.data.data);
+    } else {
+      const msg = String(event.data.error || 'Terjadi kesalahan pada Google Apps Script.');
+      if (msg.indexOf('SESI_HABIS') !== -1) {
+        forceToLogin('Sesi Anda telah berakhir. Silakan login kembali.');
+      }
+      pending.reject(new Error(msg.replace(/^(SESI_HABIS|AKSES_DITOLAK):\\s*/, '')));
+    }
+  });
+
+  function callServer(fnName, args, loadingMsg) {
+    return new Promise(function(resolve, reject) {
+      if (loadingMsg !== false) showLoading(loadingMsg || 'Memproses...');
+      const id = 'BTK-' + Date.now() + '-' + (++BTK_BRIDGE_SEQUENCE);
+      const timeoutMs = 180000;
+      const timer = setTimeout(function() {
+        BTK_BRIDGE_PENDING.delete(id);
+        const queuedIndex = BTK_BRIDGE_QUEUE.findIndex(function(x) { return x.id === id; });
+        if (queuedIndex >= 0) BTK_BRIDGE_QUEUE.splice(queuedIndex, 1);
+        if (loadingMsg !== false) hideLoading();
+        reject(new Error('Koneksi ke Apps Script terlalu lama. Periksa deployment dan coba muat ulang.'));
+      }, timeoutMs);
+
+      const wrappedResolve = function(value) {
+        if (loadingMsg !== false) hideLoading();
+        resolve(value);
+      };
+      const wrappedReject = function(error) {
+        if (loadingMsg !== false) hideLoading();
+        reject(error);
+      };
+
+      BTK_BRIDGE_PENDING.set(id, {
+        resolve: wrappedResolve,
+        reject: wrappedReject,
+        timer: timer
+      });
+
+      BTK_BRIDGE_QUEUE.push({
+        id: id,
+        fn: fnName,
+        args: Array.isArray(args) ? args : [],
+        reject: wrappedReject,
+        timer: timer
+      });
+
+      getOrCreateGasBridge();
+      btkDispatchBridgeQueue();
+    });
+  }
+
+  function applyBranding() {
+    const logoHtml = getBrandLogoMarkup();
+    document.getElementById('loginLogoContainer').innerHTML = logoHtml;
+    document.getElementById('sidebarLogoContainer').innerHTML = logoHtml;
+    document.getElementById('loginKostName').textContent = STATE.settings.nama_kost || 'BATAVIA EXCLUSIVE KOST';
+    document.getElementById('sidebarKostName').textContent = (STATE.settings.nama_kost || 'BATAVIA').split(' ')[0];
+    document.getElementById('loginContactFooter').textContent =
+      (STATE.settings.alamat_kost || '') + (STATE.settings.kontak_telp && STATE.settings.kontak_telp !== '-' ? ' • ' + STATE.settings.kontak_telp : '');
+  }
+
+  /* ===================== AUTH & INIT ===================== */
+  window.addEventListener('DOMContentLoaded', async function() {
+    applyBranding();
+    try {
+      const pub = await callServer('getPublicSettings', [], false);
+      if (pub) {
+        STATE.settings = Object.assign(STATE.settings, pub);
+        applyBranding();
+      }
+    } catch (e) {}
+
+    if (STATE.token) {
+      try {
+        const res = await callServer('verifySession', [STATE.token], 'Memeriksa sesi...');
+        if (res && res.ok) {
+          STATE.user = res.user;
+          STATE.settings = Object.assign(STATE.settings, res.settings || {});
+          await enterApp();
+          return;
+        }
+      } catch (e) {}
+      localStorage.removeItem('btk_token');
+      STATE.token = '';
+    }
+  });
+
+  async function handleLogin(e) {
+    e.preventDefault();
+    const u = document.getElementById('loginUsername').value.trim();
+    const p = document.getElementById('loginPassword').value;
+    try {
+      const res = await callServer('loginUser', [u, p], 'Memverifikasi akun...');
+      STATE.token = res.token;
+      STATE.user = res.user;
+      STATE.settings = Object.assign(STATE.settings, res.settings || {});
+      localStorage.setItem('btk_token', res.token);
+      document.getElementById('loginPassword').value = '';
+      showToast('Selamat datang, ' + res.user.nama + '!', 'success');
+      await enterApp();
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  }
+
+  async function handleLogout() {
+    try {
+      await callServer('logoutUser', [STATE.token], 'Keluar...');
+    } catch (e) {}
+    forceToLogin('Anda telah keluar dari aplikasi.');
+  }
+
+  function forceToLogin(msg) {
+    localStorage.removeItem('btk_token');
+    STATE.token = '';
+    STATE.user = null;
+    document.getElementById('appShell').classList.add('hidden');
+    document.getElementById('loginScreen').classList.remove('hidden');
+    if (msg) showToast(msg, 'info');
+  }
+
+  async function enterApp() {
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('appShell').classList.remove('hidden');
+
+    const role = STATE.user.role;
+    document.getElementById('userDisplayName').textContent = STATE.user.nama;
+    document.getElementById('userDisplayRole').textContent = role;
+    document.getElementById('userAvatar').textContent = (STATE.user.nama || 'U').charAt(0).toUpperCase();
+
+    document.getElementById('nav-slide1').classList.remove('hidden');
+    document.getElementById('nav-slide2').classList.toggle('hidden', role === 'PENGHUNI');
+    document.getElementById('nav-slide3').classList.toggle('hidden', role !== 'ADMIN');
+    document.getElementById('pengurusReadonlyNotice').classList.toggle('hidden', role !== 'PENGURUS');
+    document.getElementById('pengurusReportCard').classList.toggle('hidden', role !== 'PENGURUS');
+    document.getElementById('slide1Toolbar').classList.toggle('hidden', role === 'PENGHUNI');
+
+    await refreshAllData();
+
+    if (role === 'PENGURUS' || role === 'ADMIN') {
+      switchSlide('slide2');
+    } else {
+      switchSlide('slide1');
+    }
+  }
+
+  async function refreshAllData() {
+    try {
+      const data = await callServer('getBootstrapData', [STATE.token], 'Memuat data terbaru...');
+      STATE.serverDate = data.serverDate;
+      STATE.currentMonth = data.currentMonth;
+      if (!STATE.selectedPaymentPeriod) STATE.selectedPaymentPeriod = data.currentMonth;
+      const dashPeriodInput = document.getElementById('dashPaymentPeriod');
+      const adminPeriodInput = document.getElementById('adminPaymentPeriod');
+      if (dashPeriodInput) dashPeriodInput.value = STATE.selectedPaymentPeriod;
+      if (adminPeriodInput) adminPeriodInput.value = STATE.selectedPaymentPeriod;
+      STATE.settings = Object.assign(STATE.settings, data.settings || {});
+      STATE.pendingLogoData = STATE.settings.logo_data || '';
+      STATE.rooms = data.rooms || [];
+      STATE.dashboard = data.dashboard || null;
+      STATE.tenants = data.tenants || [];
+      STATE.payments = data.payments || [];
+      STATE.transactions = data.transactions || [];
+      STATE.users = data.users || [];
+      STATE.logs = data.logs || [];
+      STATE.resident = data.resident || null;
+      STATE.transferProofs = data.transferProofs || [];
+      STATE.complaints = data.complaints || [];
+
+      applyBranding();
+      document.getElementById('topbarDate').textContent = 'Jakarta • ' + STATE.serverDate;
+
+      if (!document.getElementById('repBulan').value) document.getElementById('repBulan').value = STATE.currentMonth;
+      if (!document.getElementById('repTanggal').value) document.getElementById('repTanggal').value = STATE.serverDate;
+      if (!document.getElementById('repTahun').value) document.getElementById('repTahun').value = STATE.serverDate.substring(0, 4);
+      if (!document.getElementById('repDari').value) document.getElementById('repDari').value = STATE.currentMonth + '-01';
+      if (!document.getElementById('repSampai').value) document.getElementById('repSampai').value = STATE.serverDate;
+
+      renderSlide1();
+      if (STATE.user.role !== 'PENGHUNI') {
+        populateYearFilter();
+        renderSlide2();
+      }
+      if (STATE.user.role === 'ADMIN') {
+        renderAdminAll();
+      }
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  }
+
+  /* ===================== NAVIGATION ===================== */
+  function switchSlide(slideId) {
+    if (slideId === 'slide2' && STATE.user.role === 'PENGHUNI') return;
+    if (slideId === 'slide3' && STATE.user.role !== 'ADMIN' && STATE.user.role !== 'PENGURUS') return;
+
+    STATE.currentSlide = slideId;
+    ['slide1', 'slide2', 'slide3'].forEach(function(id) {
+      document.getElementById(id).classList.toggle('hidden', id !== slideId);
+      const nav = document.getElementById('nav-' + id);
+      if (nav) nav.classList.toggle('active', id === slideId);
+    });
+
+    if (slideId === 'slide3' && STATE.user.role === 'ADMIN') {
+      document.getElementById('adminSubtabs').classList.remove('hidden');
+      document.querySelectorAll('.admin-panel').forEach(function(p) { p.classList.add('hidden'); });
+      document.getElementById('admin-' + STATE.currentAdminTab).classList.remove('hidden');
+    }
+
+    const titles = {
+      slide1: ['Penghuni Kamar', 'Data kamar individual, penghuni, dan status pembayaran'],
+      slide2: ['Dashboard Pengurus', 'Ringkasan okupansi, arus kas, dan riwayat transaksi kost'],
+      slide3: ['Panel Admin', 'Pengelolaan kamar, penghuni, pembayaran, keuangan, laporan & pengaturan']
+    };
+    document.getElementById('topbarTitle').textContent = titles[slideId][0];
+    document.getElementById('topbarSub').textContent = titles[slideId][1];
+    toggleSidebar(false);
+  }
+
+  function openReportSectionForPengurus() {
+    document.getElementById('slide1').classList.add('hidden');
+    document.getElementById('slide2').classList.add('hidden');
+    document.getElementById('slide3').classList.remove('hidden');
+    document.getElementById('adminSubtabs').classList.add('hidden');
+    document.querySelectorAll('.admin-panel').forEach(function(p) { p.classList.add('hidden'); });
+    document.getElementById('admin-laporan').classList.remove('hidden');
+    document.getElementById('topbarTitle').textContent = 'Laporan Keuangan & Okupansi';
+    document.getElementById('topbarSub').textContent = 'Akses baca & cetak laporan untuk Pengurus';
+    loadReport();
+  }
+
+  function switchAdminTab(tab, btn) {
+    document.getElementById('adminSubtabs').classList.remove('hidden');
+    STATE.currentAdminTab = tab;
+    document.querySelectorAll('#adminSubtabs .subtab').forEach(function(b) { b.classList.remove('active'); });
+    if (btn) btn.classList.add('active');
+    document.querySelectorAll('.admin-panel').forEach(function(p) { p.classList.add('hidden'); });
+    document.getElementById('admin-' + tab).classList.remove('hidden');
+    if (tab === 'laporan' && !STATE.currentReport) {
+      loadReport();
+    }
+  }
+
+  /* ===================== BADGE HELPERS ===================== */
+  function roomStatusBadge(status) {
+    if (status === 'TERISI') return '<span class="badge badge-terisi">TERISI</span>';
+    if (status === 'AVAILABLE') return '<span class="badge badge-available">AVAILABLE</span>';
+    return '<span class="badge badge-maintenance">MAINTENANCE</span>';
+  }
+
+  function payStatusBadge(status) {
+    if (status === 'LUNAS') return '<span class="badge badge-lunas">LUNAS</span>';
+    if (status === 'CICILAN') return '<span class="badge badge-cicilan">CICILAN</span>';
+    if (status === 'BELUM BAYAR') return '<span class="badge badge-belum">BELUM BAYAR</span>';
+    return '<span class="badge badge-neutral">-</span>';
+  }
+
+  function trxJenisBadge(jenis) {
+    if (jenis === 'PEMASUKAN') return '<span class="badge badge-in">PEMASUKAN</span>';
+    if (jenis === 'PENGELUARAN') return '<span class="badge badge-out">PENGELUARAN</span>';
+    return '<span class="badge badge-void">' + escapeHtml(jenis) + '</span>';
+  }
+
+  /* ==========================================================================
+   * SLIDE 1 — PENGHUNI KAMAR
+   * ========================================================================== */
+  function setRoomFilter(status, btn) {
+    STATE.roomFilter = status;
+    document.querySelectorAll('#slide1Toolbar .pill').forEach(function(p) { p.classList.remove('active'); });
+    if (btn) btn.classList.add('active');
+    renderSlide1();
+  }
+
+
+  function selectedPeriodKey() {
+    return STATE.selectedPaymentPeriod || STATE.currentMonth || STATE.serverDate.substring(0, 7);
+  }
+
+  function getRoomPeriodSummary(room, period) {
+    const targetPeriod = period || selectedPeriodKey();
+    const history = room && room.payment && Array.isArray(room.payment.riwayat_pembayaran)
+      ? room.payment.riwayat_pembayaran : [];
+    const paid = history.filter(function(p) { return String(p.periode) === targetPeriod; })
+      .reduce(function(sum, p) { return sum + (Number(p.nominal) || 0); }, 0);
+    const rent = Number(room && room.harga_sewa) || 0;
+    const remaining = Math.max(0, rent - paid);
+    const status = rent > 0 && paid >= rent ? 'LUNAS' : (paid > 0 ? 'CICILAN' : 'BELUM BAYAR');
+    return { periode: targetPeriod, paid: paid, remaining: remaining, status: status };
+  }
+
+  function changePaymentPeriod(value) {
+    if (!/^\d{4}-\d{2}$/.test(value)) return;
+    STATE.selectedPaymentPeriod = value;
+    const dash = document.getElementById('dashPaymentPeriod');
+    const admin = document.getElementById('adminPaymentPeriod');
+    if (dash) dash.value = value;
+    if (admin) admin.value = value;
+    renderSlide1();
+    renderDashRooms();
+    renderAdminPayments();
+  }
+
+  function renderSlide1() {
+    const grid = document.getElementById('roomsGrid');
+    const portal = document.getElementById('residentPortal');
+    if (STATE.user && STATE.user.role === 'PENGHUNI') {
+      document.getElementById('slide1Toolbar').classList.add('hidden');
+      document.getElementById('roomsGrid').classList.add('hidden');
+      renderResidentPortal();
+      return;
+    } else { portal.classList.add('hidden'); document.getElementById('slide1Toolbar').classList.remove('hidden'); document.getElementById('roomsGrid').classList.remove('hidden'); }
+    const q = (document.getElementById('roomSearchInput').value || '').trim().toLowerCase();
+
+    const filtered = STATE.rooms.filter(function(r) {
+      if (STATE.roomFilter !== 'ALL' && r.status !== STATE.roomFilter) return false;
+      if (q) {
+        const hay = (r.nomor_kamar + ' ' + r.tipe_kamar + ' ' + (r.tenant ? r.tenant.nama : '')).toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+
+    if (!filtered.length) {
+      grid.innerHTML = '<div class="card empty-state" style="grid-column:1/-1;">Belum ada data kamar yang ditampilkan.</div>';
+      return;
+    }
+
+    grid.innerHTML = filtered.map(function(r) {
+      const penghuniText = r.tenant ? escapeHtml(r.tenant.nama) : (r.status === 'AVAILABLE' ? '<span style="color:#0F766E;">AVAILABLE — Siap Huni</span>' : '<span style="color:#B45309;">Sedang Perawatan</span>');
+      const periodPay = getRoomPeriodSummary(r);
+      return `
+        <div class="room-card" onclick="openRoomDetail('${escapeHtml(r.room_id)}')">
+          <div class="room-card-top">
+            <div>
+              <div class="room-no">Kamar ${escapeHtml(r.nomor_kamar)}</div>
+              <div class="room-type">${escapeHtml(r.tipe_kamar)}</div>
+            </div>
+            ${roomStatusBadge(r.status)}
+          </div>
+          <div class="room-card-body">
+            <div class="room-row">
+              <span class="lbl">Penghuni</span>
+              <span class="val">${penghuniText}</span>
+            </div>
+            <div class="room-row">
+              <span class="lbl">Harga Sewa</span>
+              <span class="val">${formatRp(r.harga_sewa)} / bln</span>
+            </div>
+            <div class="room-row">
+              <span class="lbl">Status Bayar (${escapeHtml(periodPay.periode)})</span>
+              <span class="val">${payStatusBadge(periodPay.status)}</span>
+            </div>
+          </div>
+          <div class="room-card-foot">
+            <span>Lihat Detail Aset, Penghuni & Pembayaran</span>
+            <span>→</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderResidentPortal() {
+    const root = document.getElementById('residentPortal');
+    root.classList.remove('hidden');
+    const d = STATE.resident || {};
+    const t = d.tenant || {};
+    const r = d.room || (STATE.rooms[0] || {});
+    const pays = d.payments || [], proofs = d.proofs || [], complaints = d.complaints || [];
+    root.innerHTML = `
+      <div class="card"><div class="card-header"><div class="card-title">Profil Penghuni — Kamar ${escapeHtml(r.nomor_kamar || '-')}</div></div>
+        <form onsubmit="saveMyResidentProfile(event)"><div class="form-grid">
+          <div class="form-group"><label class="form-label">Nama Lengkap</label><input class="form-control" id="myNama" value="${escapeHtml(t.nama || '')}" required></div>
+          <div class="form-group"><label class="form-label">Nomor HP / WhatsApp</label><input class="form-control" id="myHp" value="${escapeHtml(t.no_hp || '')}"></div>
+          <div class="form-group"><label class="form-label">Pekerjaan</label><input class="form-control" id="myPekerjaan" value="${escapeHtml(t.pekerjaan || '')}"></div>
+          <div class="form-group"><label class="form-label">Kontak Darurat</label><input class="form-control" id="myDarurat" value="${escapeHtml(t.kontak_darurat || '')}"></div>
+        </div><div class="form-group"><label class="form-label">Alamat</label><textarea class="form-control" id="myAlamat">${escapeHtml(t.alamat || '')}</textarea></div><button class="btn btn-primary">Simpan Profil</button></form>
+      </div>
+      <div class="card"><div class="card-header"><div class="card-title">Upload Bukti Transfer Sewa</div></div>
+        <form onsubmit="uploadMyTransferProof(event)"><div class="form-grid"><div class="form-group"><label class="form-label">Periode Sewa</label><input type="month" id="myProofPeriod" class="form-control" value="${escapeHtml(STATE.currentMonth)}" required></div><div class="form-group"><label class="form-label">Nominal Transfer (Rp)</label><input type="number" id="myProofNominal" class="form-control" min="1" required></div><div class="form-group"><label class="form-label">Bukti Transfer (JPG/PNG/WebP/PDF, maks. 5 MB)</label><input type="file" id="myProofFile" class="form-control" accept="image/jpeg,image/png,image/webp,application/pdf" required></div></div><div class="form-group"><label class="form-label">Catatan</label><input id="myProofNote" class="form-control" placeholder="Contoh: transfer dari rekening ..."></div><button class="btn btn-gold">Kirim Bukti Transfer</button></form>
+        <div style="margin-top:16px"><strong>Riwayat Bukti Transfer</strong><div class="table-wrap"><table><thead><tr><th>Periode</th><th>Tanggal</th><th>Nominal</th><th>Status</th></tr></thead><tbody>${proofs.map(p=>`<tr><td>${escapeHtml(p.periode)}</td><td>${escapeHtml(p.tanggal_upload)}</td><td>${formatRp(p.nominal)}</td><td>${escapeHtml(p.status)}</td></tr>`).join('') || '<tr><td colspan="4">Belum ada bukti transfer.</td></tr>'}</tbody></table></div></div>
+      </div>
+      <div class="card"><div class="card-header"><div class="card-title">Komplain & Keluhan Kamar</div></div>
+        <form onsubmit="sendMyComplaint(event)"><div class="form-grid"><div class="form-group"><label class="form-label">Kategori</label><select id="myComplaintCategory" class="form-control"><option>Perbaikan kamar</option><option>Listrik</option><option>Air</option><option>Kebersihan</option><option>Fasilitas</option><option>Lainnya</option></select></div><div class="form-group"><label class="form-label">Judul Keluhan</label><input id="myComplaintTitle" class="form-control" required></div></div><div class="form-group"><label class="form-label">Jelaskan keluhan</label><textarea id="myComplaintMessage" class="form-control" required></textarea></div><button class="btn btn-primary">Kirim Keluhan</button></form>
+        <div style="margin-top:16px"><strong>Riwayat Keluhan</strong><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Keluhan</th><th>Status</th><th>Tanggapan</th></tr></thead><tbody>${complaints.map(c=>`<tr><td>${escapeHtml(c.tanggal)}</td><td><b>${escapeHtml(c.judul)}</b><br>${escapeHtml(c.pesan)}</td><td>${escapeHtml(c.status)}</td><td>${escapeHtml(c.tanggapan || '-')}</td></tr>`).join('') || '<tr><td colspan="4">Belum ada keluhan.</td></tr>'}</tbody></table></div></div>
+      </div>
+      <div class="card"><div class="card-title">Riwayat Pembayaran Resmi</div><div class="table-wrap"><table><thead><tr><th>Periode</th><th>Tanggal Bayar</th><th>Nominal</th><th>Metode</th></tr></thead><tbody>${pays.map(p=>`<tr><td>${escapeHtml(p.periode)}</td><td>${escapeHtml(p.tanggal_bayar)}</td><td>${formatRp(p.nominal)}</td><td>${escapeHtml(p.metode)}</td></tr>`).join('') || '<tr><td colspan="4">Belum ada pembayaran tercatat.</td></tr>'}</tbody></table></div></div>`;
+  }
+
+  async function saveMyResidentProfile(e) { e.preventDefault(); try { const res=await callServer('updateResidentProfile',[STATE.token,{nama:document.getElementById('myNama').value,no_hp:document.getElementById('myHp').value,pekerjaan:document.getElementById('myPekerjaan').value,alamat:document.getElementById('myAlamat').value,kontak_darurat:document.getElementById('myDarurat').value}],'Menyimpan profil...'); showToast(res.message,'success'); await refreshAllData(); } catch(err){showToast(err.message,'error');} }
+  async function uploadMyTransferProof(e) { e.preventDefault(); const f=document.getElementById('myProofFile').files[0]; if(!f) return; if(f.size>5*1024*1024){showToast('Ukuran file maksimal 5 MB.','error');return;} const reader=new FileReader(); reader.onload=async function(){ try { const res=await callServer('submitTransferProof',[STATE.token,{periode:document.getElementById('myProofPeriod').value,nominal:Number(document.getElementById('myProofNominal').value),catatan:document.getElementById('myProofNote').value,fileName:f.name,mimeType:f.type,base64:reader.result}],'Mengunggah bukti transfer...'); showToast(res.message,'success'); await refreshAllData(); } catch(err){showToast(err.message,'error');} }; reader.readAsDataURL(f); }
+  async function sendMyComplaint(e) { e.preventDefault(); try { const res=await callServer('submitResidentComplaint',[STATE.token,{kategori:document.getElementById('myComplaintCategory').value,judul:document.getElementById('myComplaintTitle').value,pesan:document.getElementById('myComplaintMessage').value}],'Mengirim keluhan...'); showToast(res.message,'success'); await refreshAllData(); } catch(err){showToast(err.message,'error');} }
+
+  function openRoomDetail(roomId) {
+    const r = STATE.rooms.find(function(x) { return x.room_id === roomId; });
+    if (!r) return;
+
+    document.getElementById('detailModalTitle').textContent = 'Detail Kamar ' + r.nomor_kamar + ' — ' + r.tipe_kamar;
+
+    let tenantSection = '';
+    if (r.tenant) {
+      const t = r.tenant;
+      const waClean = normalizeWaPhone(t.no_hp);
+      tenantSection = `
+        <div class="detail-grid">
+          <div class="detail-item"><div class="k">Nama Lengkap</div><div class="v">${escapeHtml(t.nama)}</div></div>
+          <div class="detail-item"><div class="k">Nomor HP / WhatsApp</div><div class="v">${escapeHtml(t.no_hp)} ${waClean ? '<a href="https://wa.me/' + waClean + '" target="_blank" style="margin-left:6px;font-size:11px;color:#0F766E;">[Chat WA]</a>' : ''}</div></div>
+          <div class="detail-item"><div class="k">Alamat</div><div class="v">${escapeHtml(t.alamat || '-')}</div></div>
+          <div class="detail-item"><div class="k">Pekerjaan</div><div class="v">${escapeHtml(t.pekerjaan || '-')}</div></div>
+          <div class="detail-item"><div class="k">Tanggal Mulai Menempati</div><div class="v">${escapeHtml(t.tanggal_masuk || '-')}</div></div>
+          <div class="detail-item"><div class="k">Tanggal Akhir Sewa</div><div class="v">${escapeHtml(t.tanggal_keluar || '-')}</div></div>
+          <div class="detail-item"><div class="k">Kontak Darurat</div><div class="v">${escapeHtml(t.kontak_darurat || '-')}</div></div>
+          <div class="detail-item"><div class="k">Catatan Tambahan</div><div class="v">${escapeHtml(t.catatan || '-')}</div></div>
+        </div>
+      `;
+    } else {
+      tenantSection = `
+        <div style="padding:18px;border-radius:10px;background:#F0FDFA;border:1px solid #99F6E4;text-align:center;">
+          <div style="font-weight:700;color:#0F766E;font-size:15px;">STATUS KAMAR: ${escapeHtml(r.status)}</div>
+          <div style="font-size:13px;color:#475569;margin-top:4px;">Belum ada penghuni aktif pada kamar ini.</div>
+        </div>
+      `;
+    }
+
+    const p = r.payment;
+    const periodPay = getRoomPeriodSummary(r);
+    const lastPay = p.pembayaran_terakhir;
+    const payHistoryRows = p.riwayat_pembayaran.length
+      ? p.riwayat_pembayaran.map(function(item) {
+          return `
+            <tr>
+              <td>${escapeHtml(item.tanggal_bayar)}</td>
+              <td>${escapeHtml(item.periode)}</td>
+              <td>${escapeHtml(item.metode)}</td>
+              <td class="text-right text-success">${formatRp(item.nominal)}</td>
+              <td>${escapeHtml(item.keterangan || '-')}</td>
+              <td class="text-right">
+                <button class="btn btn-gold btn-sm" onclick="openReceiptJpgById('${escapeHtml(item.payment_id)}', '${escapeHtml(r.room_id)}')">🖼️ JPG</button>
+              </td>
+            </tr>
+          `;
+        }).join('')
+      : '<tr><td colspan="6" class="text-center text-muted">Belum ada riwayat pembayaran untuk penghuni ini.</td></tr>';
+
+    document.getElementById('roomDetailBody').innerHTML = `
+      <h4 style="font-size:13px;color:#0D1B2A;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:10px;border-left:3px solid #C9A227;padding-left:8px;">A. Data Aset Kamar</h4>
+      <div class="detail-grid" style="margin-bottom:20px;">
+        <div class="detail-item"><div class="k">Nomor Kamar</div><div class="v">${escapeHtml(r.nomor_kamar)}</div></div>
+        <div class="detail-item"><div class="k">Tipe Kamar</div><div class="v">${escapeHtml(r.tipe_kamar)}</div></div>
+        <div class="detail-item"><div class="k">Harga Sewa</div><div class="v">${formatRp(r.harga_sewa)} / bulan</div></div>
+        <div class="detail-item"><div class="k">Status Kamar</div><div class="v">${roomStatusBadge(r.status)}</div></div>
+        <div class="detail-item"><div class="k">Fasilitas</div><div class="v">${escapeHtml(r.fasilitas || '-')}</div></div>
+        <div class="detail-item"><div class="k">Kondisi Kamar</div><div class="v">${escapeHtml(r.kondisi || '-')}</div></div>
+        <div class="detail-item" style="grid-column:1/-1;"><div class="k">Catatan Aset</div><div class="v">${escapeHtml(r.catatan || '-')}</div></div>
+      </div>
+
+      <h4 style="font-size:13px;color:#0D1B2A;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:10px;border-left:3px solid #C9A227;padding-left:8px;">B. Data Penghuni</h4>
+      <div style="margin-bottom:20px;">${tenantSection}</div>
+
+      <h4 style="font-size:13px;color:#0D1B2A;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:10px;border-left:3px solid #C9A227;padding-left:8px;">C. Data Pembayaran</h4>
+      <div class="detail-grid" style="margin-bottom:14px;">
+        <div class="detail-item"><div class="k">Tanggal Pembayaran Terakhir</div><div class="v">${lastPay ? escapeHtml(lastPay.tanggal_bayar) : '-'}</div></div>
+        <div class="detail-item"><div class="k">Periode Pembayaran Terakhir</div><div class="v">${lastPay ? escapeHtml(lastPay.periode) : escapeHtml(p.periode_berjalan)}</div></div>
+        <div class="detail-item"><div class="k">Nominal Pembayaran Terakhir</div><div class="v">${lastPay ? formatRp(lastPay.nominal) : '-'}</div></div>
+        <div class="detail-item"><div class="k">Metode Pembayaran</div><div class="v">${lastPay ? escapeHtml(lastPay.metode) : '-'}</div></div>
+        <div class="detail-item"><div class="k">Status Pembayaran (${escapeHtml(periodPay.periode)})</div><div class="v">${payStatusBadge(periodPay.status)}</div></div>
+        <div class="detail-item"><div class="k">Tanggal Jatuh Tempo Berikutnya</div><div class="v">${escapeHtml(p.jatuh_tempo_berikutnya)}</div></div>
+        <div class="detail-item"><div class="k">Total Pembayaran Keseluruhan</div><div class="v text-success">${formatRp(p.total_pembayaran)}</div></div>
+        <div class="detail-item"><div class="k">Sudah Dibayar Periode ${escapeHtml(periodPay.periode)}</div><div class="v text-success">${formatRp(periodPay.paid)}</div>
+        <div class="k">Sisa Tagihan Periode ${escapeHtml(periodPay.periode)}</div><div class="v ${periodPay.remaining > 0 ? 'text-danger' : 'text-success'}">${formatRp(periodPay.remaining)}</div></div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Tanggal</th><th>Periode</th><th>Metode</th><th class="text-right">Nominal</th><th>Keterangan</th><th class="text-right">Kwitansi</th></tr>
+          </thead>
+          <tbody>${payHistoryRows}</tbody>
+        </table>
+      </div>
+    `;
+    openModal('roomDetailModal');
+  }
+
+  /* ==========================================================================
+   * SLIDE 2 — DASHBOARD PENGURUS
+   * ========================================================================== */
+  function renderSlide2() {
+    const d = STATE.dashboard;
+    if (!d) return;
+
+    document.getElementById('statTotalKamar').textContent = d.total_kamar;
+    document.getElementById('statMaintInfo').textContent = d.kamar_maintenance > 0 ? d.kamar_maintenance + ' kamar maintenance' : 'Semua unit terpantau';
+    document.getElementById('statKamarTerisi').textContent = d.kamar_terisi;
+    const occ = d.total_kamar > 0 ? Math.round((d.kamar_terisi / d.total_kamar) * 100) : 0;
+    document.getElementById('statOkupansi').textContent = 'Okupansi ' + occ + '%';
+    document.getElementById('statKamarKosong').textContent = d.kamar_kosong;
+    document.getElementById('statUangMasuk').textContent = formatRp(d.total_uang_masuk);
+    document.getElementById('statMasukBulanIni').textContent = 'Bulan ini: ' + formatRp(d.pemasukan_bulan_ini);
+    document.getElementById('statPengeluaran').textContent = formatRp(d.total_pengeluaran);
+    document.getElementById('statKeluarBulanIni').textContent = 'Bulan ini: ' + formatRp(d.pengeluaran_bulan_ini);
+    document.getElementById('statSisaSaldo').textContent = formatRp(d.sisa_saldo);
+    document.getElementById('statSaldoAwalSub').textContent = 'Saldo awal: ' + formatRp(d.saldo_awal);
+
+    document.getElementById('dashMasukBulan').textContent = formatRp(d.pemasukan_bulan_ini);
+    document.getElementById('dashKeluarBulan').textContent = formatRp(d.pengeluaran_bulan_ini);
+    document.getElementById('dashSaldoNow').textContent = formatRp(d.sisa_saldo);
+
+    const recent = STATE.transactions.filter(function(t) { return t.jenis === 'PEMASUKAN' || t.jenis === 'PENGELUARAN'; }).slice(0, 6);
+    document.getElementById('recentTrxList').innerHTML = recent.length
+      ? recent.map(function(t) {
+          return `
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:8px;background:#F8FAFC;border:1px solid #E2E8F0;">
+              <div style="min-width:0;">
+                <div style="font-size:12.5px;font-weight:600;color:#0D1B2A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(t.kategori)}</div>
+                <div style="font-size:11px;color:#64748B;">${escapeHtml(t.tanggal)} • ${escapeHtml(t.created_by)}</div>
+              </div>
+              <div class="${t.jenis === 'PEMASUKAN' ? 'text-success' : 'text-danger'}" style="font-size:12.5px;white-space:nowrap;margin-left:10px;">
+                ${t.jenis === 'PEMASUKAN' ? '+' : '-'} ${formatRp(t.nominal)}
+              </div>
+            </div>
+          `;
+        }).join('')
+      : '<div class="text-muted" style="font-size:12.5px;text-align:center;padding:16px;">Belum ada transaksi tercatat.</div>';
+
+    renderFinanceChart(d.chart);
+    renderDashRooms();
+    renderDashTransactions();
+  }
+
+  function renderFinanceChart(chartData) {
+    const ctx = document.getElementById('financeChart');
+    if (!ctx) return;
+    if (STATE.chartInstance) STATE.chartInstance.destroy();
+    STATE.chartInstance = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: chartData.labels,
+        datasets: [
+          { label: 'Pemasukan', data: chartData.pemasukan, backgroundColor: '#0D1B2A', borderRadius: 6 },
+          { label: 'Pengeluaran', data: chartData.pengeluaran, backgroundColor: '#C9A227', borderRadius: 6 }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'bottom' },
+          tooltip: { callbacks: { label: function(c) { return c.dataset.label + ': ' + formatRp(c.parsed.y); } } }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: {
+              callback: function(v) { return 'Rp ' + (v >= 1000000 ? (v / 1000000).toFixed(1) + 'jt' : v.toLocaleString('id-ID')); }
+            }
+          }
+        }
+      }
+    });
+  }
+
+  function setDashRoomFilter(st, btn) {
+    STATE.dashRoomFilter = st;
+    btn.parentElement.querySelectorAll('.pill').forEach(function(p) { p.classList.remove('active'); });
+    btn.classList.add('active');
+    renderDashRooms();
+  }
+
+  function renderDashRooms() {
+    const tbody = document.getElementById('dashRoomsBody');
+    const list = STATE.rooms.filter(function(r) {
+      return STATE.dashRoomFilter === 'ALL' || r.status === STATE.dashRoomFilter;
+    });
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">Tidak ada data kamar.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = list.map(function(r) {
+      const periodPay = getRoomPeriodSummary(r);
+      return `
+        <tr class="clickable" onclick="openRoomDetail('${escapeHtml(r.room_id)}')">
+          <td><strong>Kamar ${escapeHtml(r.nomor_kamar)}</strong></td>
+          <td>${escapeHtml(r.tipe_kamar)}</td>
+          <td>${roomStatusBadge(r.status)}</td>
+          <td>${r.tenant ? escapeHtml(r.tenant.nama) : '<span class="text-muted">-</span>'}</td>
+          <td class="text-right">${formatRp(r.harga_sewa)}</td>
+          <td>${payStatusBadge(periodPay.status)}<div style="font-size:11px;color:#64748B;">${escapeHtml(periodPay.periode)} · ${formatRp(periodPay.paid)} / ${formatRp(r.harga_sewa)}</div></td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function populateYearFilter() {
+    const sel = document.getElementById('trxFilterYear');
+    const curVal = sel.value;
+    const years = {};
+    if (STATE.serverDate) years[STATE.serverDate.substring(0, 4)] = true;
+    STATE.transactions.forEach(function(t) {
+      if (t.tanggal && t.tanggal.length >= 4) years[t.tanggal.substring(0, 4)] = true;
+    });
+    const sorted = Object.keys(years).sort().reverse();
+    sel.innerHTML = '<option value="">Semua Tahun</option>' + sorted.map(function(y) {
+      return '<option value="' + y + '">' + y + '</option>';
+    }).join('');
+    sel.value = curVal;
+  }
+
+  function resetDashTrxFilter() {
+    document.getElementById('trxFilterDate').value = '';
+    document.getElementById('trxFilterMonth').value = '';
+    document.getElementById('trxFilterYear').value = '';
+    renderDashTransactions();
+  }
+
+  function renderDashTransactions() {
+    const fDate = document.getElementById('trxFilterDate').value;
+    const fMonth = document.getElementById('trxFilterMonth').value;
+    const fYear = document.getElementById('trxFilterYear').value;
+
+    const list = STATE.transactions.filter(function(t) {
+      if (t.jenis !== 'PEMASUKAN' && t.jenis !== 'PENGELUARAN') return false;
+      if (fDate && t.tanggal !== fDate) return false;
+      if (fMonth && t.tanggal.substring(5, 7) !== fMonth) return false;
+      if (fYear && t.tanggal.substring(0, 4) !== fYear) return false;
+      return true;
+    });
+
+    const tbody = document.getElementById('dashTrxBody');
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">Tidak ada transaksi sesuai filter.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = list.map(function(t) {
+      return `
+        <tr>
+          <td>${escapeHtml(t.tanggal)}</td>
+          <td>${trxJenisBadge(t.jenis)}</td>
+          <td>${escapeHtml(t.kategori)}</td>
+          <td>${escapeHtml(t.keterangan)}</td>
+          <td class="text-right ${t.jenis === 'PEMASUKAN' ? 'text-success' : 'text-danger'}">${formatRp(t.nominal)}</td>
+          <td>${escapeHtml(t.created_by)}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  /* ==========================================================================
+   * SLIDE 3 — ADMIN PANEL
+   * ========================================================================== */
+  function renderAdminAll() {
+    renderAdminRooms();
+    renderAdminTenants();
+    renderAdminPayments();
+    renderAdminTransactions();
+    renderAdminSettings();
+    renderAdminUsers();
+    renderAdminLogs();
+    renderAdminResidentRequests();
+  }
+
+  /* ---- 3A. KAMAR ---- */
+  function renderAdminRooms() {
+    const tbody = document.getElementById('adminRoomsBody');
+    if (!STATE.rooms.length) {
+      tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted">Belum ada kamar. Klik "+ Tambah Kamar" untuk memulai.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = STATE.rooms.map(function(r) {
+      return `
+        <tr>
+          <td><strong>${escapeHtml(r.nomor_kamar)}</strong></td>
+          <td>${escapeHtml(r.tipe_kamar)}</td>
+          <td class="text-right">${formatRp(r.harga_sewa)}</td>
+          <td>${escapeHtml(r.fasilitas || '-')}</td>
+          <td>${escapeHtml(r.kondisi || '-')}</td>
+          <td>${roomStatusBadge(r.status)}</td>
+          <td class="text-right" style="white-space:nowrap;">
+            <button class="btn btn-outline btn-sm" onclick="openRoomModal('${escapeHtml(r.room_id)}')">Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="confirmDeleteRoom('${escapeHtml(r.room_id)}', '${escapeHtml(r.nomor_kamar)}')">Hapus</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function openRoomModal(roomId) {
+    document.getElementById('roomForm').reset();
+    document.getElementById('fRoomId').value = '';
+    if (roomId) {
+      const r = STATE.rooms.find(function(x) { return x.room_id === roomId; });
+      if (!r) return;
+      document.getElementById('roomFormTitle').textContent = 'Edit Kamar ' + r.nomor_kamar;
+      document.getElementById('fRoomId').value = r.room_id;
+      document.getElementById('fRoomNomor').value = r.nomor_kamar;
+      document.getElementById('fRoomTipe').value = r.tipe_kamar;
+      document.getElementById('fRoomHarga').value = r.harga_sewa;
+      document.getElementById('fRoomStatus').value = r.status;
+      document.getElementById('fRoomKondisi').value = r.kondisi;
+      document.getElementById('fRoomFasilitas').value = r.fasilitas;
+      document.getElementById('fRoomCatatan').value = r.catatan;
+    } else {
+      document.getElementById('roomFormTitle').textContent = 'Tambah Kamar Baru';
+      document.getElementById('fRoomStatus').value = 'AVAILABLE';
+      document.getElementById('fRoomKondisi').value = 'Baik';
+    }
+    openModal('roomFormModal');
+  }
+
+  async function handleSaveRoom(e) {
+    e.preventDefault();
+    const payload = {
+      room_id: document.getElementById('fRoomId').value,
+      nomor_kamar: document.getElementById('fRoomNomor').value.trim(),
+      tipe_kamar: document.getElementById('fRoomTipe').value.trim(),
+      harga_sewa: Number(document.getElementById('fRoomHarga').value),
+      status: document.getElementById('fRoomStatus').value,
+      kondisi: document.getElementById('fRoomKondisi').value.trim(),
+      fasilitas: document.getElementById('fRoomFasilitas').value.trim(),
+      catatan: document.getElementById('fRoomCatatan').value.trim()
+    };
+    try {
+      const res = await callServer('saveRoom', [STATE.token, payload], 'Menyimpan data kamar...');
+      closeModal('roomFormModal');
+      showToast(res.message, 'success');
+      await refreshAllData();
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  }
+
+  function confirmDeleteRoom(roomId, nomor) {
+    showConfirm('Hapus Kamar ' + nomor, 'Kamar yang masih ditempati tidak dapat dihapus. Lanjutkan mengarsipkan kamar ' + nomor + '?', async function() {
+      try {
+        const res = await callServer('deleteRoom', [STATE.token, roomId], 'Menghapus kamar...');
+        showToast(res.message, 'success');
+        await refreshAllData();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    });
+  }
+
+  /* ---- 3B. PENGHUNI ---- */
+  function renderAdminTenants() {
+    const f = document.getElementById('adminTenantStatusFilter').value;
+    const list = STATE.tenants.filter(function(t) { return f === 'ALL' || t.status === f; });
+    const tbody = document.getElementById('adminTenantsBody');
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">Tidak ada data penghuni pada kategori ini.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = list.map(function(t) {
+      const actions = t.status === 'AKTIF'
+        ? `
+          <button class="btn btn-outline btn-sm" onclick="openTenantModal('${escapeHtml(t.tenant_id)}')">Edit</button>
+          <button class="btn btn-outline btn-sm" onclick="openTenantAction('move', '${escapeHtml(t.tenant_id)}')">Pindah</button>
+          <button class="btn btn-outline btn-sm" onclick="openTenantAction('extend', '${escapeHtml(t.tenant_id)}')">Perpanjang</button>
+          <button class="btn btn-danger btn-sm" onclick="openTenantAction('checkout', '${escapeHtml(t.tenant_id)}')">Keluar</button>
+        `
+        : '<span class="badge badge-neutral">ARSIP</span>';
+      return `
+        <tr>
+          <td><strong>${escapeHtml(t.nama)}</strong><div style="font-size:11px;color:#64748B;">${escapeHtml(t.pekerjaan || '-')}</div></td>
+          <td>Kamar ${escapeHtml(t.nomor_kamar)}</td>
+          <td>${escapeHtml(t.no_hp)}</td>
+          <td>${escapeHtml(t.tanggal_masuk)} s/d ${escapeHtml(t.tanggal_keluar || '-')}</td>
+          <td>${t.status === 'AKTIF' ? '<span class="badge badge-available">AKTIF</span>' : '<span class="badge badge-neutral">KELUAR</span>'}</td>
+          <td class="text-right" style="white-space:nowrap;">${actions}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function openTenantModal(tenantId) {
+    document.getElementById('tenantForm').reset();
+    document.getElementById('fTenantId').value = '';
+    const roomSel = document.getElementById('fTenantRoom');
+    const roomWrap = document.getElementById('fTenantRoomWrap');
+
+    if (tenantId) {
+      const t = STATE.tenants.find(function(x) { return x.tenant_id === tenantId; });
+      if (!t) return;
+      document.getElementById('tenantFormTitle').textContent = 'Edit Penghuni — ' + t.nama;
+      document.getElementById('fTenantId').value = t.tenant_id;
+      roomWrap.classList.add('hidden');
+      roomSel.required = false;
+      document.getElementById('fTenantNama').value = t.nama;
+      document.getElementById('fTenantHp').value = t.no_hp;
+      document.getElementById('fTenantPekerjaan').value = t.pekerjaan;
+      document.getElementById('fTenantMasuk').value = t.tanggal_masuk;
+      document.getElementById('fTenantKeluar').value = t.tanggal_keluar;
+      document.getElementById('fTenantDarurat').value = t.kontak_darurat;
+      document.getElementById('fTenantAlamat').value = t.alamat;
+      document.getElementById('fTenantCatatan').value = t.catatan;
+    } else {
+      const avail = STATE.rooms.filter(function(r) { return r.status === 'AVAILABLE'; });
+      if (!avail.length) {
+        showToast('Tidak ada kamar berstatus AVAILABLE saat ini.', 'error');
+        return;
+      }
+      document.getElementById('tenantFormTitle').textContent = 'Tambah Penghuni Baru';
+      roomWrap.classList.remove('hidden');
+      roomSel.required = true;
+      roomSel.innerHTML = avail.map(function(r) {
+        return '<option value="' + escapeHtml(r.room_id) + '">Kamar ' + escapeHtml(r.nomor_kamar) + ' — ' + escapeHtml(r.tipe_kamar) + ' (' + formatRp(r.harga_sewa) + ')</option>';
+      }).join('');
+      document.getElementById('fTenantMasuk').value = STATE.serverDate;
+    }
+    openModal('tenantFormModal');
+  }
+
+  async function handleSaveTenant(e) {
+    e.preventDefault();
+    const payload = {
+      tenant_id: document.getElementById('fTenantId').value,
+      room_id: document.getElementById('fTenantRoom').value,
+      nama: document.getElementById('fTenantNama').value.trim(),
+      no_hp: document.getElementById('fTenantHp').value.trim(),
+      pekerjaan: document.getElementById('fTenantPekerjaan').value.trim(),
+      tanggal_masuk: document.getElementById('fTenantMasuk').value,
+      tanggal_keluar: document.getElementById('fTenantKeluar').value,
+      kontak_darurat: document.getElementById('fTenantDarurat').value.trim(),
+      alamat: document.getElementById('fTenantAlamat').value.trim(),
+      catatan: document.getElementById('fTenantCatatan').value.trim()
+    };
+    try {
+      const res = await callServer('saveTenant', [STATE.token, payload], 'Menyimpan data penghuni...');
+      closeModal('tenantFormModal');
+      showToast(res.message, 'success');
+      await refreshAllData();
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  }
+
+  function openTenantAction(type, tenantId) {
+    const t = STATE.tenants.find(function(x) { return x.tenant_id === tenantId; });
+    if (!t) return;
+    STATE.tenantActionCtx = { type: type, tenantId: tenantId };
+    const body = document.getElementById('tenantActionBody');
+    const title = document.getElementById('tenantActionTitle');
+    const btn = document.getElementById('tenantActionSubmitBtn');
+
+    if (type === 'move') {
+      const avail = STATE.rooms.filter(function(r) { return r.status === 'AVAILABLE'; });
+      if (!avail.length) {
+        showToast('Tidak ada kamar AVAILABLE untuk perpindahan.', 'error');
+        return;
+      }
+      title.textContent = 'Pindahkan Penghuni — ' + t.nama;
+      btn.className = 'btn btn-primary';
+      btn.textContent = 'Pindahkan Kamar';
+      body.innerHTML = `
+        <p style="font-size:13px;color:#475569;margin-bottom:14px;">Kamar saat ini: <strong>Kamar ${escapeHtml(t.nomor_kamar)}</strong>. Status kamar lama otomatis menjadi AVAILABLE.</p>
+        <div class="form-group">
+          <label class="form-label">Pilih Kamar Tujuan *</label>
+          <select id="actTargetRoom" class="form-control" required>
+            ${avail.map(function(r) { return '<option value="' + escapeHtml(r.room_id) + '">Kamar ' + escapeHtml(r.nomor_kamar) + ' (' + formatRp(r.harga_sewa) + ')</option>'; }).join('')}
+          </select>
+        </div>
+      `;
+    } else if (type === 'extend') {
+      title.textContent = 'Perpanjang Sewa — ' + t.nama;
+      btn.className = 'btn btn-success';
+      btn.textContent = 'Simpan Perpanjangan';
+      body.innerHTML = `
+        <div class="form-group">
+          <label class="form-label">Tanggal Akhir Sewa Baru *</label>
+          <input type="date" id="actNewEndDate" class="form-control" value="${escapeHtml(t.tanggal_keluar || STATE.serverDate)}" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Catatan (Opsional)</label>
+          <input type="text" id="actNote" class="form-control" placeholder="Perpanjangan kontrak 6 bulan..." />
+        </div>
+      `;
+    } else {
+      title.textContent = 'Akhiri Masa Sewa — ' + t.nama;
+      btn.className = 'btn btn-danger';
+      btn.textContent = 'Konfirmasi Keluar';
+      body.innerHTML = `
+        <p style="font-size:13px;color:#475569;margin-bottom:14px;">Data penghuni dan seluruh riwayat pembayaran akan tetap tersimpan sebagai arsip. Status <strong>Kamar ${escapeHtml(t.nomor_kamar)}</strong> otomatis berubah menjadi <strong>AVAILABLE</strong>.</p>
+        <div class="form-group">
+          <label class="form-label">Tanggal Keluar *</label>
+          <input type="date" id="actCheckoutDate" class="form-control" value="${escapeHtml(STATE.serverDate)}" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Catatan Keluar</label>
+          <input type="text" id="actNote" class="form-control" placeholder="Kunci dikembalikan, kondisi kamar baik" />
+        </div>
+      `;
+    }
+    openModal('tenantActionModal');
+  }
+
+  async function handleTenantAction(e) {
+    e.preventDefault();
+    const ctx = STATE.tenantActionCtx;
+    if (!ctx) return;
+    try {
+      let res;
+      if (ctx.type === 'move') {
+        res = await callServer('moveTenant', [STATE.token, ctx.tenantId, document.getElementById('actTargetRoom').value], 'Memindahkan penghuni...');
+      } else if (ctx.type === 'extend') {
+        res = await callServer('extendTenant', [STATE.token, ctx.tenantId, document.getElementById('actNewEndDate').value, document.getElementById('actNote').value], 'Memperpanjang masa sewa...');
+      } else {
+        res = await callServer('checkoutTenant', [STATE.token, ctx.tenantId, document.getElementById('actCheckoutDate').value, document.getElementById('actNote').value], 'Memproses pengakhiran sewa...');
+      }
+      closeModal('tenantActionModal');
+      showToast(res.message, 'success');
+      await refreshAllData();
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  }
+
+  /* ---- 3C. PEMBAYARAN & KWITANSI JPG ---- */
+  function renderAdminPayments() {
+    const selectedPeriod = selectedPeriodKey();
+    document.getElementById('billingMonthLabel').textContent = formatPeriodeId(selectedPeriod);
+    const periodControl = document.getElementById('adminPaymentPeriod');
+    if (periodControl && periodControl.value !== selectedPeriod) periodControl.value = selectedPeriod;
+    const occupied = STATE.rooms.filter(function(r) { return r.status === 'TERISI' && r.tenant; });
+    const billBody = document.getElementById('adminBillingBody');
+
+    if (!occupied.length) {
+      billBody.innerHTML = '<tr><td colspan="7" class="text-center text-muted">Belum ada kamar terisi untuk ditagih.</td></tr>';
+    } else {
+      billBody.innerHTML = occupied.map(function(r) {
+        const p = getRoomPeriodSummary(r, selectedPeriod);
+        return `
+          <tr>
+            <td><strong>Kamar ${escapeHtml(r.nomor_kamar)}</strong></td>
+            <td>${escapeHtml(r.tenant.nama)}</td>
+            <td class="text-right">${formatRp(r.harga_sewa)}</td>
+            <td class="text-right text-success">${formatRp(p.paid)}</td>
+            <td class="text-right ${p.remaining > 0 ? 'text-danger' : 'text-success'}">${formatRp(p.remaining)}</td>
+            <td>${payStatusBadge(p.status)}</td>
+            <td class="text-right">
+              ${p.remaining > 0 ? `<button class="btn btn-gold btn-sm" onclick="openPaymentModal(null, '${escapeHtml(r.tenant.tenant_id)}', ${p.remaining}, '${escapeHtml(selectedPeriod)}')">Catat Bayar</button>` : '<span class="text-muted" style="font-size:12px;">Terbayar</span>'}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // Isi dropdown filter nomor kamar pada riwayat pembayaran
+    const roomSel = document.getElementById('payFilterRoom');
+    const curRoom = roomSel.value;
+    roomSel.innerHTML = '<option value="">Semua Kamar</option>' + STATE.rooms.map(function(r) {
+      return '<option value="' + escapeHtml(r.room_id) + '">Kamar ' + escapeHtml(r.nomor_kamar) + '</option>';
+    }).join('');
+    roomSel.value = curRoom;
+
+    renderAdminPaymentsHistory();
+  }
+
+  function resetPayHistoryFilter() {
+    document.getElementById('payFilterRoom').value = '';
+    document.getElementById('payFilterPeriode').value = '';
+    renderAdminPaymentsHistory();
+  }
+
+  function renderAdminPaymentsHistory() {
+    const fRoom = document.getElementById('payFilterRoom').value;
+    const fPeriode = document.getElementById('payFilterPeriode').value;
+    const list = STATE.payments.filter(function(p) {
+      if (fRoom && String(p.room_id) !== fRoom) return false;
+      if (fPeriode && String(p.periode) !== fPeriode) return false;
+      return true;
+    });
+
+    const payBody = document.getElementById('adminPaymentsBody');
+    if (!list.length) {
+      payBody.innerHTML = '<tr><td colspan="7" class="text-center text-muted">Tidak ada riwayat pembayaran sesuai filter.</td></tr>';
+      return;
+    }
+    payBody.innerHTML = list.map(function(p) {
+      return `
+        <tr>
+          <td><strong>${escapeHtml(p.tanggal_bayar)}</strong><div style="font-size:11px;color:#64748B;">${escapeHtml(p.payment_id)}</div></td>
+          <td><strong>Kamar ${escapeHtml(p.nomor_kamar)}</strong></td>
+          <td>${escapeHtml(p.tenant_nama)}</td>
+          <td>${escapeHtml(formatPeriodeId(p.periode))}<div style="font-size:11px;color:#64748B;">${escapeHtml(p.periode)}</div></td>
+          <td>${escapeHtml(p.metode)}</td>
+          <td class="text-right text-success">${formatRp(p.nominal)}</td>
+          <td class="text-right" style="white-space:nowrap;">
+            <button class="btn btn-outline btn-sm" onclick="openPaymentModal('${escapeHtml(p.payment_id)}')">Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="confirmDeletePayment('${escapeHtml(p.payment_id)}')">Hapus</button>
+            <button class="btn btn-wa btn-sm" onclick="openReceiptJpgById('${escapeHtml(p.payment_id)}')">🖼️ Kwitansi JPG</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function openPaymentModal(paymentId, presetTenantId, presetNominal, presetPeriod) {
+    document.getElementById('fPayId').value = '';
+    const sel = document.getElementById('fPayTenant');
+    const wrap = document.getElementById('fPayTenantWrap');
+
+    if (paymentId) {
+      const p = STATE.payments.find(function(x) { return x.payment_id === paymentId; });
+      if (!p) return;
+      document.getElementById('paymentFormTitle').textContent = 'Edit Pembayaran — ' + p.payment_id;
+      document.getElementById('fPayId').value = p.payment_id;
+      wrap.classList.add('hidden');
+      sel.required = false;
+      document.getElementById('fPayPeriode').value = p.periode;
+      document.getElementById('fPayTanggal').value = p.tanggal_bayar;
+      document.getElementById('fPayNominal').value = p.nominal;
+      document.getElementById('fPayMetode').value = p.metode;
+      document.getElementById('fPayKeterangan').value = p.keterangan;
+    } else {
+      const activeRooms = STATE.rooms.filter(function(r) { return r.status === 'TERISI' && r.tenant; });
+      if (!activeRooms.length) {
+        showToast('Belum ada penghuni aktif untuk dicatat pembayarannya.', 'error');
+        return;
+      }
+      document.getElementById('paymentFormTitle').textContent = 'Catat Pembayaran Sewa';
+      wrap.classList.remove('hidden');
+      sel.required = true;
+      sel.innerHTML = activeRooms.map(function(r) {
+        return '<option value="' + escapeHtml(r.tenant.tenant_id) + '" data-harga="' + r.harga_sewa + '">Kamar ' + escapeHtml(r.nomor_kamar) + ' — ' + escapeHtml(r.tenant.nama) + '</option>';
+      }).join('');
+      if (presetTenantId) sel.value = presetTenantId;
+      document.getElementById('fPayPeriode').value = presetPeriod || selectedPeriodKey() || STATE.currentMonth;
+      document.getElementById('fPayTanggal').value = STATE.serverDate;
+      document.getElementById('fPayMetode').value = 'Transfer Bank';
+      document.getElementById('fPayKeterangan').value = '';
+      if (presetNominal) {
+        document.getElementById('fPayNominal').value = presetNominal;
+      } else {
+        autoFillRentNominal();
+      }
+    }
+    openModal('paymentFormModal');
+  }
+
+  function autoFillRentNominal() {
+    const sel = document.getElementById('fPayTenant');
+    const opt = sel.options[sel.selectedIndex];
+    if (opt && opt.dataset.harga) {
+      const tenantId = sel.value;
+      const room = STATE.rooms.find(function(r) { return r.tenant && String(r.tenant.tenant_id) === String(tenantId); });
+      const summary = room ? getRoomPeriodSummary(room, document.getElementById('fPayPeriode').value || selectedPeriodKey()) : null;
+      document.getElementById('fPayNominal').value = summary ? summary.remaining : Number(opt.dataset.harga);
+    }
+  }
+
+  async function handleSavePayment(e) {
+    e.preventDefault();
+    const payId = document.getElementById('fPayId').value;
+    const payload = {
+      payment_id: payId,
+      tenant_id: document.getElementById('fPayTenant').value,
+      periode: document.getElementById('fPayPeriode').value,
+      tanggal_bayar: document.getElementById('fPayTanggal').value,
+      nominal: Number(document.getElementById('fPayNominal').value),
+      metode: document.getElementById('fPayMetode').value,
+      keterangan: document.getElementById('fPayKeterangan').value.trim()
+    };
+    try {
+      const fn = payId ? 'updatePayment' : 'savePayment';
+      const res = await callServer(fn, [STATE.token, payload], 'Menyimpan pembayaran...');
+      closeModal('paymentFormModal');
+      showToast(res.message, 'success');
+      await refreshAllData();
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  }
+
+  /* ==========================================================================
+   * GENERATOR KWITANSI PEMBAYARAN JPG (HTML5 CANVAS) + KIRIM WHATSAPP
+   * ========================================================================== */
+  function loadImageAsync(src) {
+    return new Promise(function(resolve) {
+      const im = new Image();
+      im.onload = function() { resolve(im); };
+      im.onerror = function() { resolve(null); };
+      im.src = src;
+    });
+  }
+
+  function drawRoundedRect(ctx, x, y, w, h, r) {
+    const radius = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.lineTo(x + w - radius, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+    ctx.lineTo(x + w, y + h - radius);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+    ctx.lineTo(x + radius, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+    ctx.lineTo(x, y + radius);
+    ctx.quadraticCurveTo(x, y, x + radius, y);
+    ctx.closePath();
+  }
+
+  function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+    const words = String(text || '-').split(/\s+/);
+    let line = '';
+    let drawn = 0;
+    for (let i = 0; i < words.length; i++) {
+      const test = line ? line + ' ' + words[i] : words[i];
+      if (ctx.measureText(test).width > maxWidth && line) {
+        ctx.fillText(line, x, y + drawn * lineHeight);
+        drawn++;
+        if (drawn >= maxLines - 1) {
+          let rest = words.slice(i).join(' ');
+          while (ctx.measureText(rest + '...').width > maxWidth && rest.length > 3) {
+            rest = rest.slice(0, -1);
+          }
+          ctx.fillText(rest + (ctx.measureText(words.slice(i).join(' ')).width > maxWidth ? '...' : ''), x, y + drawn * lineHeight);
+          return drawn + 1;
+        }
+        line = words[i];
+      } else {
+        line = test;
+      }
+    }
+    if (line) {
+      ctx.fillText(line, x, y + drawn * lineHeight);
+      drawn++;
+    }
+    return drawn;
+  }
+
+  async function renderReceiptCanvasJpg(payment) {
+    const W = 1080;
+    const H = 1360;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    // Background keseluruhan
+    ctx.fillStyle = '#F1F5F9';
+    ctx.fillRect(0, 0, W, H);
+
+    // Kartu utama putih
+    const pad = 44;
+    const cardW = W - pad * 2;
+    const cardH = H - pad * 2;
+    drawRoundedRect(ctx, pad, pad, cardW, cardH, 28);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#CBD5E1';
+    ctx.stroke();
+
+    // Header Navy
+    ctx.save();
+    drawRoundedRect(ctx, pad, pad, cardW, 250, 28);
+    ctx.clip();
+    const grad = ctx.createLinearGradient(pad, pad, pad + cardW, pad + 250);
+    grad.addColorStop(0, '#0D1B2A');
+    grad.addColorStop(1, '#1B3352');
+    ctx.fillStyle = grad;
+    ctx.fillRect(pad, pad, cardW, 250);
+    // Garis aksen emas di bawah header
+    ctx.fillStyle = '#C9A227';
+    ctx.fillRect(pad, pad + 240, cardW, 10);
+    ctx.restore();
+
+    // Logo Kost di Header Kiri
+    const logoImg = await loadImageAsync(getActiveLogoSrc());
+    const lx = pad + 42;
+    const ly = pad + 46;
+    const lw = 148;
+    const lh = 148;
+    ctx.save();
+    drawRoundedRect(ctx, lx, ly, lw, lh, 18);
+    ctx.fillStyle = '#2D61AC';
+    ctx.fill();
+    ctx.clip();
+    if (logoImg) {
+      const ratio = Math.max(lw / logoImg.width, lh / logoImg.height);
+      const dw = logoImg.width * ratio;
+      const dh = logoImg.height * ratio;
+      ctx.drawImage(logoImg, lx + (lw - dw) / 2, ly + (lh - dh) / 2, dw, dh);
+    }
+    ctx.restore();
+    drawRoundedRect(ctx, lx, ly, lw, lh, 18);
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#C9A227';
+    ctx.stroke();
+
+    // Nama Kost & Kontak
+    const tx = lx + lw + 32;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 34px Georgia, serif';
+    ctx.fillText(String(STATE.settings.nama_kost || 'BATAVIA EXCLUSIVE KOST').toUpperCase(), tx, pad + 92);
+
+    ctx.fillStyle = '#E3C15A';
+    ctx.font = 'bold 20px "Plus Jakarta Sans", Arial, sans-serif';
+    ctx.fillText('KWITANSI PEMBAYARAN SEWA KAMAR', tx, pad + 130);
+
+    ctx.fillStyle = '#CBD5E1';
+    ctx.font = '18px "Plus Jakarta Sans", Arial, sans-serif';
+    const alamatLine = (STATE.settings.alamat_kost || 'Jakarta, Indonesia') +
+      (STATE.settings.kontak_telp && STATE.settings.kontak_telp !== '-' ? '  •  WA/Telp: ' + STATE.settings.kontak_telp : '');
+    wrapCanvasText(ctx, alamatLine, tx, pad + 168, cardW - (tx - pad) - 36, 26, 2);
+
+    // Strip Sorotan: NOMOR KAMAR & PERIODE PEMBAYARAN
+    const stripY = pad + 280;
+    const colGap = 24;
+    const colW = (cardW - 84 - colGap) / 2;
+
+    // Box Kiri: Nomor Kamar
+    drawRoundedRect(ctx, pad + 42, stripY, colW, 134, 18);
+    ctx.fillStyle = '#0D1B2A';
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = '#C9A227';
+    ctx.stroke();
+
+    ctx.fillStyle = '#E3C15A';
+    ctx.font = 'bold 17px "Plus Jakarta Sans", Arial, sans-serif';
+    ctx.fillText('NOMOR KAMAR', pad + 68, stripY + 38);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 42px "Plus Jakarta Sans", Arial, sans-serif';
+    ctx.fillText('KAMAR ' + String(payment.nomor_kamar || '-'), pad + 68, stripY + 86);
+    ctx.fillStyle = '#CBD5E1';
+    ctx.font = '18px "Plus Jakarta Sans", Arial, sans-serif';
+    ctx.fillText('Tipe: ' + String(payment.tipe_kamar || '-'), pad + 68, stripY + 116);
+
+    // Box Kanan: Periode Pembayaran
+    const rx = pad + 42 + colW + colGap;
+    drawRoundedRect(ctx, rx, stripY, colW, 134, 18);
+    ctx.fillStyle = '#FFFDF5';
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = '#C9A227';
+    ctx.stroke();
+
+    ctx.fillStyle = '#92400E';
+    ctx.font = 'bold 17px "Plus Jakarta Sans", Arial, sans-serif';
+    ctx.fillText('PERIODE PEMBAYARAN', rx + 26, stripY + 38);
+    ctx.fillStyle = '#0D1B2A';
+    ctx.font = 'bold 34px "Plus Jakarta Sans", Arial, sans-serif';
+    ctx.fillText(formatPeriodeId(payment.periode), rx + 26, stripY + 84);
+    ctx.fillStyle = '#64748B';
+    ctx.font = '18px "Plus Jakarta Sans", Arial, sans-serif';
+    ctx.fillText('Kode Periode: ' + String(payment.periode || '-'), rx + 26, stripY + 116);
+
+    // Detail Pembayaran
+    const detY = stripY + 166;
+    const isLunas = payment.status_periode === 'LUNAS' || (payment.harga_sewa > 0 && payment.sisa_tagihan_periode <= 0);
+
+    // Judul Seksi + Badge Status
+    ctx.fillStyle = '#0D1B2A';
+    ctx.font = 'bold 21px "Plus Jakarta Sans", Arial, sans-serif';
+    ctx.fillText('RINCIAN PEMBAYARAN', pad + 42, detY + 16);
+
+    const badgeTxt = isLunas ? 'STATUS: LUNAS' : 'STATUS: CICILAN';
+    ctx.font = 'bold 18px "Plus Jakarta Sans", Arial, sans-serif';
+    const bw = ctx.measureText(badgeTxt).width + 38;
+    const bx = pad + cardW - 42 - bw;
+    drawRoundedRect(ctx, bx, detY - 14, bw, 40, 20);
+    ctx.fillStyle = isLunas ? '#CCFBF1' : '#FEF3C7';
+    ctx.fill();
+    ctx.fillStyle = isLunas ? '#0F766E' : '#B45309';
+    ctx.fillText(badgeTxt, bx + 19, detY + 13);
+
+    // Garis pemisah
+    ctx.strokeStyle = '#E2E8F0';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(pad + 42, detY + 38);
+    ctx.lineTo(pad + cardW - 42, detY + 38);
+    ctx.stroke();
+
+    const rows = [
+      ['No. Kwitansi', payment.payment_id || '-'],
+      ['Tanggal Pembayaran', formatTanggalId(payment.tanggal_bayar)],
+      ['Nama Penghuni', payment.tenant_nama || '-'],
+      ['Nomor HP / WA', payment.tenant_no_hp || '-'],
+      ['Metode Pembayaran', payment.metode || '-'],
+      ['Keterangan', payment.keterangan || ('Pembayaran sewa Kamar ' + payment.nomor_kamar + ' periode ' + formatPeriodeId(payment.periode))]
+    ];
+
+    let curY = detY + 82;
+    const labelX = pad + 42;
+    const valX = pad + 350;
+    const valMaxW = cardW - 392;
+
+    rows.forEach(function(item) {
+      ctx.fillStyle = '#64748B';
+      ctx.font = '600 20px "Plus Jakarta Sans", Arial, sans-serif';
+      ctx.fillText(item[0], labelX, curY);
+
+      ctx.fillStyle = '#0F172A';
+      ctx.font = 'bold 21px "Plus Jakarta Sans", Arial, sans-serif';
+      const lines = wrapCanvasText(ctx, ':  ' + item[1], valX, curY, valMaxW, 30, 2);
+      curY += Math.max(1, lines) * 32 + 16;
+
+      ctx.strokeStyle = '#F1F5F9';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(labelX, curY - 20);
+      ctx.lineTo(pad + cardW - 42, curY - 20);
+      ctx.stroke();
+    });
+
+    // Kotak Nominal Total Dibayar
+    const nomY = Math.max(curY + 8, pad + 825);
+    drawRoundedRect(ctx, pad + 42, nomY, cardW - 84, 178, 20);
+    ctx.fillStyle = '#F8FAFC';
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#C9A227';
+    ctx.stroke();
+
+    ctx.fillStyle = '#475569';
+    ctx.font = 'bold 18px "Plus Jakarta Sans", Arial, sans-serif';
+    ctx.fillText('NOMINAL PEMBAYARAN DITERIMA', pad + 72, nomY + 42);
+
+    ctx.fillStyle = '#0F766E';
+    ctx.font = 'bold 52px "Plus Jakarta Sans", Arial, sans-serif';
+    ctx.fillText(formatRp(payment.nominal), pad + 72, nomY + 104);
+
+    // Info ringkas tarif & sisa periode
+    ctx.strokeStyle = '#E2E8F0';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(pad + 72, nomY + 126);
+    ctx.lineTo(pad + cardW - 72, nomY + 126);
+    ctx.stroke();
+
+    const sisaPeriode = payment.sisa_tagihan_periode !== undefined ? payment.sisa_tagihan_periode : 0;
+    const summaryLine =
+      'Tarif Sewa: ' + formatRp(payment.harga_sewa || payment.nominal) +
+      '   |   Terbayar Periode Ini: ' + formatRp(payment.total_dibayar_periode || payment.nominal) +
+      '   |   Sisa: ' + (sisaPeriode > 0 ? formatRp(sisaPeriode) : 'Rp 0 (LUNAS)');
+    ctx.fillStyle = '#334155';
+    ctx.font = '600 16px "Plus Jakarta Sans", Arial, sans-serif';
+    ctx.fillText(summaryLine, pad + 72, nomY + 156);
+
+    // Footer & Tanda Tangan Digital
+    const footY = pad + cardH - 186;
+    ctx.strokeStyle = '#E2E8F0';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(pad + 42, footY);
+    ctx.lineTo(pad + cardW - 42, footY);
+    ctx.stroke();
+
+    // Kiri: Stempel Digital & Catatan
+    drawRoundedRect(ctx, pad + 42, footY + 26, 290, 62, 12);
+    ctx.fillStyle = isLunas ? 'rgba(15, 118, 110, 0.08)' : 'rgba(180, 83, 9, 0.08)';
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = isLunas ? '#0F766E' : '#B45309';
+    ctx.stroke();
+    ctx.fillStyle = isLunas ? '#0F766E' : '#B45309';
+    ctx.font = 'bold 20px "Plus Jakarta Sans", Arial, sans-serif';
+    ctx.fillText(isLunas ? '✓ VERIFIED • LUNAS' : '✓ TERCATAT • CICILAN', pad + 64, footY + 64);
+
+    ctx.fillStyle = '#64748B';
+    ctx.font = '15px "Plus Jakarta Sans", Arial, sans-serif';
+    ctx.fillText('Kwitansi digital resmi diterbitkan oleh sistem.', pad + 42, footY + 116);
+    ctx.fillText('Dicetak: ' + formatTanggalId(STATE.serverDate) + ' (WIB)', pad + 42, footY + 140);
+
+    // Kanan: Pengelola / Petugas
+    const signX = pad + cardW - 310;
+    ctx.fillStyle = '#475569';
+    ctx.font = '18px "Plus Jakarta Sans", Arial, sans-serif';
+    ctx.fillText('Pengelola / Petugas,', signX, footY + 42);
+
+    ctx.fillStyle = '#0D1B2A';
+    ctx.font = 'italic bold 24px Georgia, serif';
+    ctx.fillText(String(payment.created_by || 'Admin'), signX, footY + 102);
+
+    ctx.strokeStyle = '#0D1B2A';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(signX, footY + 116);
+    ctx.lineTo(signX + 250, footY + 116);
+    ctx.stroke();
+
+    ctx.fillStyle = '#64748B';
+    ctx.font = '15px "Plus Jakarta Sans", Arial, sans-serif';
+    ctx.fillText(String(STATE.settings.nama_kost || 'BATAVIA EXCLUSIVE KOST'), signX, footY + 140);
+
+    return canvas.toDataURL('image/jpeg', 0.94);
+  }
+
+  async function openReceiptJpgById(paymentId, roomIdHint) {
+    let p = STATE.payments.find(function(x) { return x.payment_id === paymentId; });
+    if (!p && roomIdHint) {
+      const r = STATE.rooms.find(function(x) { return x.room_id === roomIdHint; });
+      if (r && r.payment && r.payment.riwayat_pembayaran) {
+        p = r.payment.riwayat_pembayaran.find(function(x) { return x.payment_id === paymentId; });
+      }
+    }
+    if (!p) {
+      for (let i = 0; i < STATE.rooms.length; i++) {
+        const list = (STATE.rooms[i].payment && STATE.rooms[i].payment.riwayat_pembayaran) || [];
+        const found = list.find(function(x) { return x.payment_id === paymentId; });
+        if (found) { p = found; break; }
+      }
+    }
+    if (!p) {
+      showToast('Data pembayaran tidak ditemukan.', 'error');
+      return;
+    }
+
+    showLoading('Membuat kwitansi JPG...');
+    try {
+      const dataUrl = await renderReceiptCanvasJpg(p);
+      const safeKamar = String(p.nomor_kamar || 'Kamar').replace(/[^a-zA-Z0-9_-]/g, '');
+      const safePeriode = String(p.periode || 'Periode').replace(/[^a-zA-Z0-9_-]/g, '');
+      const fileName = 'Kwitansi_Kamar_' + safeKamar + '_' + safePeriode + '.jpg';
+
+      STATE.currentReceipt = {
+        payment: p,
+        dataUrl: dataUrl,
+        fileName: fileName
+      };
+
+      document.getElementById('receiptModalTitle').textContent = 'Kwitansi Kamar ' + p.nomor_kamar + ' — ' + formatPeriodeId(p.periode);
+      document.getElementById('receiptPreviewImg').src = dataUrl;
+      document.getElementById('receiptFileNameLabel').textContent = fileName;
+      document.getElementById('receiptWaLabel').textContent = p.tenant_no_hp || 'Belum diisi';
+
+      // Deteksi dukungan Web Share API file (untuk 1-klik share JPG langsung ke WA di HP)
+      const shareBtn = document.getElementById('receiptNativeShareBtn');
+      const canShareFiles = typeof navigator !== 'undefined' && typeof navigator.share === 'function' && typeof navigator.canShare === 'function';
+      shareBtn.classList.toggle('hidden', !canShareFiles);
+
+      openModal('receiptModal');
+    } catch (err) {
+      showToast('Gagal membuat kwitansi JPG: ' + err.message, 'error');
+    } finally {
+      hideLoading();
+    }
+  }
+
+  function downloadReceiptJpg() {
+    if (!STATE.currentReceipt) return;
+    const link = document.createElement('a');
+    link.href = STATE.currentReceipt.dataUrl;
+    link.download = STATE.currentReceipt.fileName;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    showToast('File ' + STATE.currentReceipt.fileName + ' berhasil diunduh.', 'success');
+  }
+
+  function dataUrlToBlob(dataUrl) {
+    const arr = dataUrl.split(',');
+    const mime = arr[0].match(/:(.*?);/)[1];
+    const bstr = atob(arr[1]);
+    let n = bstr.length;
+    const u8arr = new Uint8Array(n);
+    while (n--) u8arr[n] = bstr.charCodeAt(n);
+    return new Blob([u8arr], { type: mime });
+  }
+
+  function buildReceiptWaText(p) {
+    const statusTxt = (p.status_periode === 'LUNAS' || p.sisa_tagihan_periode <= 0) ? 'LUNAS' : ('CICILAN (Sisa: ' + formatRp(p.sisa_tagihan_periode) + ')');
+    return (
+      'Halo ' + (p.tenant_nama || 'Penghuni') + ',\n\n' +
+      'Berikut kami kirimkan *Kwitansi Pembayaran Sewa ' + (STATE.settings.nama_kost || 'BATAVIA EXCLUSIVE KOST') + '*:\n' +
+      '• No. Kamar: *Kamar ' + p.nomor_kamar + '*\n' +
+      '• Periode: *' + formatPeriodeId(p.periode) + ' (' + p.periode + ')*\n' +
+      '• Tanggal Bayar: ' + formatTanggalId(p.tanggal_bayar) + '\n' +
+      '• Nominal: *' + formatRp(p.nominal) + '* (' + p.metode + ')\n' +
+      '• Status: *' + statusTxt + '*\n' +
+      '• No. Kwitansi: ' + p.payment_id + '\n\n' +
+      'Terima kasih atas pembayarannya.'
+    );
+  }
+
+  async function shareReceiptNative() {
+    if (!STATE.currentReceipt) return;
+    try {
+      const blob = dataUrlToBlob(STATE.currentReceipt.dataUrl);
+      const file = new File([blob], STATE.currentReceipt.fileName, { type: 'image/jpeg' });
+      const text = buildReceiptWaText(STATE.currentReceipt.payment);
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          title: 'Kwitansi ' + STATE.currentReceipt.payment.nomor_kamar,
+          text: text,
+          files: [file]
+        });
+      } else {
+        sendReceiptToWhatsApp();
+      }
+    } catch (err) {
+      if (err && err.name !== 'AbortError') {
+        sendReceiptToWhatsApp();
+      }
+    }
+  }
+
+  function sendReceiptToWhatsApp() {
+    if (!STATE.currentReceipt) return;
+    const p = STATE.currentReceipt.payment;
+    // 1. Unduh file JPG otomatis agar langsung tersedia untuk dilampirkan di WA
+    downloadReceiptJpg();
+    // 2. Buka WhatsApp ke nomor penghuni dengan teks terisi otomatis
+    const waPhone = normalizeWaPhone(p.tenant_no_hp);
+    const msg = encodeURIComponent(buildReceiptWaText(p));
+    const waUrl = waPhone
+      ? 'https://wa.me/' + waPhone + '?text=' + msg
+      : 'https://wa.me/?text=' + msg;
+    window.open(waUrl, '_blank');
+    showToast('JPG diunduh & WhatsApp dibuka. Silakan lampirkan file ' + STATE.currentReceipt.fileName + '.', 'info');
+  }
+
+  function printReceiptImage() {
+    if (!STATE.currentReceipt) return;
+    document.getElementById('printArea').innerHTML =
+      '<div style="text-align:center;"><img src="' + STATE.currentReceipt.dataUrl + '" style="max-width:100%;height:auto;" /></div>';
+    window.print();
+  }
+
+  /* ---- 3D. KEUANGAN ---- */
+  const TRX_CATEGORIES = {
+    PEMASUKAN: ['Pemasukan lainnya', 'Pembayaran sewa kamar'],
+    PENGELUARAN: ['Listrik', 'Air', 'Kebersihan', 'Perbaikan kamar', 'Perawatan fasilitas', 'Gaji pengurus', 'Pembelian perlengkapan', 'Pengeluaran lainnya']
+  };
+
+  function populateTrxCategories() {
+    const jenis = document.getElementById('fTrxJenis').value;
+    const sel = document.getElementById('fTrxKategori');
+    sel.innerHTML = TRX_CATEGORIES[jenis].map(function(c) {
+      return '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>';
+    }).join('');
+  }
+
+  function openTransactionModal() {
+    document.getElementById('fTrxTanggal').value = STATE.serverDate;
+    document.getElementById('fTrxJenis').value = 'PENGELUARAN';
+    populateTrxCategories();
+    document.getElementById('fTrxNominal').value = '';
+    document.getElementById('fTrxKeterangan').value = '';
+    document.getElementById('fTrxBukti').value = '';
+    openModal('trxFormModal');
+  }
+
+  async function handleSaveTransaction(e) {
+    e.preventDefault();
+    const payload = {
+      tanggal: document.getElementById('fTrxTanggal').value,
+      jenis: document.getElementById('fTrxJenis').value,
+      kategori: document.getElementById('fTrxKategori').value,
+      nominal: Number(document.getElementById('fTrxNominal').value),
+      keterangan: document.getElementById('fTrxKeterangan').value.trim(),
+      bukti: document.getElementById('fTrxBukti').value.trim()
+    };
+    try {
+      const res = await callServer('saveTransaction', [STATE.token, payload], 'Mencatat transaksi...');
+      closeModal('trxFormModal');
+      showToast(res.message, 'success');
+      await refreshAllData();
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  }
+
+  function renderAdminTransactions() {
+    const tbody = document.getElementById('adminTrxBody');
+    if (!STATE.transactions.length) {
+      tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted">Belum ada data transaksi.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = STATE.transactions.map(function(t) {
+      const isVoid = t.jenis.indexOf('VOID_') === 0;
+      const isFromPay = t.transaction_id.indexOf('TRX-PAY-') === 0;
+      const actionHtml = isVoid
+        ? '<span class="text-muted" style="font-size:11px;">Dibatalkan</span>'
+        : isFromPay
+          ? '<span class="text-muted" style="font-size:11px;">Sinkron Sewa</span>'
+          : `<button class="btn btn-danger btn-sm" onclick="confirmDeleteTransaction('${escapeHtml(t.transaction_id)}')">Hapus</button>`;
+
+      return `
+        <tr>
+          <td>${escapeHtml(t.tanggal)}</td>
+          <td>${trxJenisBadge(t.jenis)}</td>
+          <td>${escapeHtml(t.kategori)}</td>
+          <td>${escapeHtml(t.keterangan)} ${t.bukti ? '<div style="font-size:11px;color:#64748B;">Ref: ' + escapeHtml(t.bukti) + '</div>' : ''}</td>
+          <td class="text-right ${t.jenis === 'PEMASUKAN' ? 'text-success' : (t.jenis === 'PENGELUARAN' ? 'text-danger' : 'text-muted')}">${formatRp(t.nominal)}</td>
+          <td>${escapeHtml(t.created_by)}</td>
+          <td class="text-right">${actionHtml}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function confirmVoidTrx(trxId) {
+    showConfirm('Batalkan Transaksi', 'Transaksi akan ditandai VOID dan dikecualikan dari saldo, namun tetap tersimpan di riwayat database. Lanjutkan?', async function() {
+      try {
+        const res = await callServer('voidTransaction', [STATE.token, trxId, 'Pembatalan manual oleh Admin'], 'Membatalkan transaksi...');
+        showToast(res.message, 'success');
+        await refreshAllData();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    });
+  }
+
+  /* ---- 3E. LAPORAN ---- */
+  function toggleReportInputs() {
+    const mode = document.getElementById('repMode').value;
+    document.getElementById('repInputBulanWrap').classList.toggle('hidden', mode !== 'bulanan');
+    document.getElementById('repInputHariWrap').classList.toggle('hidden', mode !== 'harian');
+    document.getElementById('repInputTahunWrap').classList.toggle('hidden', mode !== 'tahunan');
+    document.getElementById('repInputRentangWrap').classList.toggle('hidden', mode !== 'rentang');
+  }
+
+  function getReportFilterPayload() {
+    return {
+      mode: document.getElementById('repMode').value,
+      bulan: document.getElementById('repBulan').value,
+      tanggal: document.getElementById('repTanggal').value,
+      tahun: document.getElementById('repTahun').value,
+      dari: document.getElementById('repDari').value,
+      sampai: document.getElementById('repSampai').value
+    };
+  }
+
+  async function loadReport() {
+    try {
+      const res = await callServer('getReportData', [STATE.token, getReportFilterPayload()], 'Menyusun laporan...');
+      STATE.currentReport = res.report;
+      renderReportView(res.report);
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  }
+
+  function renderReportView(rep) {
+    const s = rep.summary;
+    const payRows = rep.payments.length
+      ? rep.payments.map(function(p) {
+          return `<tr><td>${escapeHtml(p.tanggal_bayar)}</td><td>Kamar ${escapeHtml(p.nomor_kamar)}</td><td>${escapeHtml(p.tenant_nama)}</td><td>${escapeHtml(p.periode)}</td><td>${escapeHtml(p.metode)}</td><td class="text-right text-success">${formatRp(p.nominal)}</td></tr>`;
+        }).join('')
+      : '<tr><td colspan="6" class="text-center text-muted">Tidak ada pembayaran pada periode ini.</td></tr>';
+
+    const trxRows = rep.transactions.length
+      ? rep.transactions.map(function(t) {
+          return `<tr><td>${escapeHtml(t.tanggal)}</td><td>${trxJenisBadge(t.jenis)}</td><td>${escapeHtml(t.kategori)}</td><td>${escapeHtml(t.keterangan)}</td><td class="text-right ${t.jenis === 'PEMASUKAN' ? 'text-success' : 'text-danger'}">${formatRp(t.nominal)}</td><td>${escapeHtml(t.created_by)}</td></tr>`;
+        }).join('')
+      : '<tr><td colspan="6" class="text-center text-muted">Tidak ada transaksi pada periode ini.</td></tr>';
+
+    const roomRows = rep.rooms.length
+      ? rep.rooms.map(function(r) {
+          return `<tr><td><strong>${escapeHtml(r.nomor_kamar)}</strong></td><td>${escapeHtml(r.tipe_kamar)}</td><td class="text-right">${formatRp(r.harga_sewa)}</td><td>${roomStatusBadge(r.status)}</td><td>${escapeHtml(r.penghuni)}</td><td>${payStatusBadge(r.status_pembayaran)}</td></tr>`;
+        }).join('')
+      : '<tr><td colspan="6" class="text-center text-muted">Belum ada data kamar.</td></tr>';
+
+    document.getElementById('reportOutputWrap').innerHTML = `
+      <div class="stats-grid">
+        <div class="stat-card green"><div class="stat-label">Pemasukan (${escapeHtml(rep.filter.label)})</div><div class="stat-value">${formatRp(s.total_pemasukan)}</div></div>
+        <div class="stat-card red"><div class="stat-label">Pengeluaran (${escapeHtml(rep.filter.label)})</div><div class="stat-value">${formatRp(s.total_pengeluaran)}</div></div>
+        <div class="stat-card gold"><div class="stat-label">Saldo Keseluruhan Saat Ini</div><div class="stat-value">${formatRp(s.saldo_keseluruhan)}</div><div class="stat-sub">Terisi: ${s.kamar_terisi} | Kosong: ${s.kamar_kosong}</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Pembayaran Penghuni (${rep.payments.length})</div></div>
+        <div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Kamar</th><th>Penghuni</th><th>Periode</th><th>Metode</th><th class="text-right">Nominal</th></tr></thead><tbody>${payRows}</tbody></table></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Rincian Transaksi Keuangan (${rep.transactions.length})</div></div>
+        <div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Kategori</th><th>Keterangan</th><th class="text-right">Nominal</th><th>Petugas</th></tr></thead><tbody>${trxRows}</tbody></table></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Status Kamar Terisi & Kosong (${s.total_kamar} Unit)</div></div>
+        <div class="table-wrap"><table><thead><tr><th>No. Kamar</th><th>Tipe</th><th class="text-right">Harga Sewa</th><th>Status</th><th>Penghuni</th><th>Status Bayar</th></tr></thead><tbody>${roomRows}</tbody></table></div>
+      </div>
+    `;
+  }
+
+  function printCurrentReport() {
+    if (!STATE.currentReport) {
+      showToast('Tampilkan laporan terlebih dahulu.', 'error');
+      return;
+    }
+    const rep = STATE.currentReport;
+    document.getElementById('printArea').innerHTML = `
+      <div style="display:flex;align-items:center;gap:14px;border-bottom:3px solid #0D1B2A;padding-bottom:12px;margin-bottom:16px;">
+        <div style="width:60px;height:58px;border-radius:8px;overflow:hidden;border:1.5px solid #C9A227;">${getBrandLogoMarkup()}</div>
+        <div>
+          <h2 style="margin:0;color:#0D1B2A;">${escapeHtml(rep.settings.nama_kost)}</h2>
+          <div style="font-size:12px;color:#B8860B;font-weight:700;">LAPORAN OPERASIONAL & KEUANGAN — ${escapeHtml(rep.filter.label)}</div>
+          <div style="font-size:11px;color:#64748B;">Dicetak: ${escapeHtml(rep.generatedAt)}</div>
+        </div>
+      </div>
+      ${document.getElementById('reportOutputWrap').innerHTML}
+    `;
+    window.print();
+  }
+
+  async function downloadReportPdf() {
+    try {
+      const res = await callServer('exportReportPdf', [STATE.token, getReportFilterPayload()], 'Membuat file PDF laporan...');
+      const link = document.createElement('a');
+      link.href = 'data:application/pdf;base64,' + res.base64;
+      link.download = res.fileName;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      showToast('PDF laporan berhasil diunduh.', 'success');
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  }
+
+  /* ---- 3F. PENGATURAN (UPLOAD LOGO) & USERS ---- */
+  function renderSettingsLogoPreview(statusText) {
+    document.getElementById('settingsLogoPreview').innerHTML = getBrandLogoMarkup(STATE.pendingLogoData);
+    const label = document.getElementById('logoUploadStatus');
+    if (statusText) {
+      label.textContent = statusText;
+    } else if (STATE.pendingLogoData) {
+      label.textContent = 'Menggunakan logo kustom tersimpan (' + Math.round(STATE.pendingLogoData.length / 1024) + ' KB)';
+    } else {
+      label.textContent = 'Menggunakan logo bawaan Batavia Exclusive Kost';
+    }
+  }
+
+  function compressImageToDataUri(file) {
+    return new Promise(function(resolve, reject) {
+      const reader = new FileReader();
+      reader.onerror = function() { reject(new Error('Gagal membaca file gambar.')); };
+      reader.onload = function(ev) {
+        const im = new Image();
+        im.onerror = function() { reject(new Error('File bukan gambar yang valid.')); };
+        im.onload = function() {
+          let maxDim = 280;
+          let quality = 0.85;
+          let result = '';
+
+          for (let attempt = 0; attempt < 5; attempt++) {
+            const scale = Math.min(1, maxDim / Math.max(im.width, im.height));
+            const w = Math.max(1, Math.round(im.width * scale));
+            const h = Math.max(1, Math.round(im.height * scale));
+            const c = document.createElement('canvas');
+            c.width = w;
+            c.height = h;
+            const ctx = c.getContext('2d');
+
+            if (attempt === 0 && file.type === 'image/png') {
+              ctx.clearRect(0, 0, w, h);
+              ctx.drawImage(im, 0, 0, w, h);
+              const pngUri = c.toDataURL('image/png');
+              if (pngUri.length <= 42000) {
+                resolve(pngUri);
+                return;
+              }
+            }
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(im, 0, 0, w, h);
+            result = c.toDataURL('image/jpeg', quality);
+            if (result.length <= 42000) {
+              resolve(result);
+              return;
+            }
+            maxDim = Math.round(maxDim * 0.8);
+            quality = Math.max(0.5, quality - 0.1);
+          }
+
+          if (result.length <= 46000) {
+            resolve(result);
+          } else {
+            reject(new Error('Ukuran gambar terlalu kompleks. Pilih gambar logo yang lebih sederhana.'));
+          }
+        };
+        im.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function handleLogoFileSelect(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) {
+      showToast('Format logo harus JPG, PNG, atau WebP.', 'error');
+      e.target.value = '';
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      showToast('Ukuran file maksimal 5 MB.', 'error');
+      e.target.value = '';
+      return;
+    }
+    try {
+      showLoading('Memproses & mengompresi logo...');
+      const dataUri = await compressImageToDataUri(file);
+      STATE.pendingLogoData = dataUri;
+      renderSettingsLogoPreview('Logo baru siap disimpan (' + Math.round(dataUri.length / 1024) + ' KB) — klik "Simpan Pengaturan"');
+      showToast('Logo berhasil dimuat. Klik "Simpan Pengaturan" untuk menyimpan permanen.', 'info');
+    } catch (err) {
+      showToast(err.message, 'error');
+    } finally {
+      hideLoading();
+      e.target.value = '';
+    }
+  }
+
+  function resetLogoToDefault() {
+    STATE.pendingLogoData = '';
+    renderSettingsLogoPreview('Logo direset ke bawaan — klik "Simpan Pengaturan" untuk menerapkan');
+    showToast('Logo diatur kembali ke logo bawaan. Klik "Simpan Pengaturan" untuk menyimpan.', 'info');
+  }
+
+  function renderAdminSettings() {
+    document.getElementById('setNamaKost').value = STATE.settings.nama_kost || '';
+    document.getElementById('setSaldoAwal').value = STATE.settings.saldo_awal || 0;
+    document.getElementById('setTelp').value = STATE.settings.kontak_telp || '';
+    document.getElementById('setEmail').value = STATE.settings.kontak_email || '';
+    document.getElementById('setAlamat').value = STATE.settings.alamat_kost || '';
+    STATE.pendingLogoData = STATE.settings.logo_data || '';
+    renderSettingsLogoPreview();
+  }
+
+  async function handleSaveSettings(e) {
+    e.preventDefault();
+    const payload = {
+      nama_kost: document.getElementById('setNamaKost').value.trim(),
+      saldo_awal: Number(document.getElementById('setSaldoAwal').value),
+      kontak_telp: document.getElementById('setTelp').value.trim(),
+      kontak_email: document.getElementById('setEmail').value.trim(),
+      alamat_kost: document.getElementById('setAlamat').value.trim(),
+      logo_data: STATE.pendingLogoData || ''
+    };
+    try {
+      const res = await callServer('saveSettings', [STATE.token, payload], 'Menyimpan pengaturan & logo...');
+      showToast(res.message, 'success');
+      await refreshAllData();
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  }
+
+  function renderAdminResidentRequests() {
+    const pb=document.getElementById('adminProofBody');
+    if(pb) pb.innerHTML=(STATE.transferProofs||[]).map(p=>`<tr><td>${escapeHtml(p.tanggal_upload)}</td><td>Kamar ${escapeHtml(p.nomor_kamar)}<br>${escapeHtml(p.tenant_nama)}</td><td>${escapeHtml(p.periode)}</td><td>${formatRp(p.nominal)}</td><td><a href="${escapeHtml(p.file_url)}" target="_blank" rel="noopener">Lihat Bukti</a></td><td>${escapeHtml(p.status)}</td><td>${p.status==='MENUNGGU'?`<button class="btn btn-success btn-sm" onclick="reviewProof('${escapeHtml(p.proof_id)}','TERIMA')">Terima</button> <button class="btn btn-danger btn-sm" onclick="reviewProof('${escapeHtml(p.proof_id)}','TOLAK')">Tolak</button>`:'-'}</td></tr>`).join('') || '<tr><td colspan="7">Belum ada bukti transfer.</td></tr>';
+    const cb=document.getElementById('adminComplaintBody');
+    if(cb) cb.innerHTML=(STATE.complaints||[]).map(c=>`<tr><td>${escapeHtml(c.tanggal)}</td><td>Kamar ${escapeHtml(c.nomor_kamar)}<br>${escapeHtml(c.tenant_nama)}</td><td>${escapeHtml(c.kategori)}<br><b>${escapeHtml(c.judul)}</b></td><td>${escapeHtml(c.pesan)}</td><td>${escapeHtml(c.status)}</td><td><button class="btn btn-outline btn-sm" onclick="updateComplaint('${escapeHtml(c.complaint_id)}')">Proses</button></td></tr>`).join('') || '<tr><td colspan="6">Belum ada keluhan.</td></tr>';
+  }
+  async function reviewProof(id, decision) { const note=decision==='TOLAK'?prompt('Alasan penolakan bukti transfer:','Bukti tidak valid'):''; if(decision==='TOLAK' && note===null)return; try{const res=await callServer('reviewTransferProof',[STATE.token,id,decision,note||''],'Memproses bukti transfer...');showToast(res.message,'success');await refreshAllData();}catch(err){showToast(err.message,'error');} }
+  async function updateComplaint(id) { const st=prompt('Status: BARU, DIPROSES, atau SELESAI','DIPROSES'); if(!st)return; const note=prompt('Tanggapan untuk penghuni (opsional):',''); try{const res=await callServer('updateComplaintStatus',[STATE.token,id,st,note||''],'Memperbarui keluhan...');showToast(res.message,'success');await refreshAllData();}catch(err){showToast(err.message,'error');} }
+  async 
+  let LAST_RESIDENT_CREDENTIALS_TEXT = '';
+
+  function showResidentCredentials(items, title) {
+    const list = Array.isArray(items) ? items : [items];
+    LAST_RESIDENT_CREDENTIALS_TEXT = list.map(function(c) {
+      return 'Batavia Exclusive Kost\nKamar: ' + (c.kamar || c.nomor_kamar || '-') +
+        '\nNama: ' + (c.nama || '-') +
+        '\nUsername: ' + (c.username || '-') +
+        '\nPassword: ' + (c.password || '-');
+    }).join('\n\n--------------------\n\n');
+    document.getElementById('residentCredentialsTitle').textContent = title || 'Kredensial Akun Penghuni';
+    document.getElementById('residentCredentialsContent').innerHTML = list.map(function(c) {
+      return '<div class="card" style="margin-bottom:12px;padding:14px;">' +
+        '<div style="font-weight:700;margin-bottom:8px;">Kamar ' + escapeHtml(c.kamar || c.nomor_kamar || '-') +
+        ' — ' + escapeHtml(c.nama || '-') + '</div>' +
+        '<div class="form-group"><label class="form-label">Username</label><div style="font-weight:700;user-select:all;">' + escapeHtml(c.username || '-') + '</div></div>' +
+        '<div class="form-group"><label class="form-label">Password baru</label><div style="font-weight:700;user-select:all;">' + escapeHtml(c.password || '-') + '</div></div>' +
+        '</div>';
+    }).join('');
+    openModal('residentCredentialsModal');
+  }
+
+  async function copyResidentCredentials() {
+    if (!LAST_RESIDENT_CREDENTIALS_TEXT) return;
+    try {
+      await navigator.clipboard.writeText(LAST_RESIDENT_CREDENTIALS_TEXT);
+      showToast('Kredensial berhasil disalin.', 'success');
+    } catch (err) {
+      showToast('Tidak dapat menyalin otomatis. Silakan salin username dan password dari layar.', 'error');
+    }
+  }
+
+  async function handleProvisionTenantAccounts() {
+    try {
+      const res = await callServer('provisionTenantAccounts', [STATE.token], 'Membuat akun penghuni...');
+      if (res.credentials && res.credentials.length) {
+        showResidentCredentials(res.credentials, 'Akun Penghuni Berhasil Dibuat');
+      } else {
+        showToast(res.message, 'info');
+      }
+      await refreshAllData();
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  }
+
+  function handleResetResidentPassword(userId) {
+    const user = STATE.users.find(function(u) { return String(u.user_id) === String(userId); });
+    if (!user) return showToast('Akun penghuni tidak ditemukan.', 'error');
+    showConfirm('Reset Password Penghuni', 'Reset password akun Kamar ' + (user.nomor_kamar || '') + '? Password lama tidak akan berlaku lagi.', async function() {
+      try {
+        const res = await callServer('resetResidentPassword', [STATE.token, userId], 'Mereset password penghuni...');
+        showResidentCredentials([res.credentials], 'Password Penghuni Berhasil Direset');
+        await refreshAllData();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    });
+  }
+
+  async function confirmDeletePayment(id) { showConfirm('Hapus Pembayaran','Pembayaran ini dan transaksi pemasukan yang terhubung akan dihapus. Status tagihan dan saldo akan dihitung ulang. Lanjutkan?',async function(){try{const res=await callServer('deletePayment',[STATE.token,id,'Dihapus oleh Admin'],'Menghapus pembayaran...');showToast(res.message,'success');await refreshAllData();}catch(err){showToast(err.message,'error');}}); }
+  async function confirmDeleteTransaction(id) { showConfirm('Hapus Transaksi','Transaksi akan dihapus permanen dari daftar dan saldo akan dihitung ulang. Lanjutkan?',async function(){try{const res=await callServer('deleteTransaction',[STATE.token,id,'Dihapus oleh Admin'],'Menghapus transaksi...');showToast(res.message,'success');await refreshAllData();}catch(err){showToast(err.message,'error');}}); }
+
+  function renderAdminUsers() {
+    const tbody = document.getElementById('adminUsersBody');
+    if (!STATE.users.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">Belum ada akun pengguna.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = STATE.users.map(function(u) {
+      return `
+        <tr>
+          <td><strong>${escapeHtml(u.username)}</strong></td>
+          <td>${escapeHtml(u.nama)}</td>
+          <td><span class="badge ${u.role === 'ADMIN' ? 'badge-terisi' : (u.role === 'PENGURUS' ? 'badge-cicilan' : 'badge-available')}">${escapeHtml(u.role)}</span></td>
+          <td>${u.room_id ? 'Kamar ' + escapeHtml(u.nomor_kamar) : '-'}</td>
+          <td>${u.status === 'AKTIF' ? '<span class="badge badge-available">AKTIF</span>' : '<span class="badge badge-belum">NONAKTIF</span>'}</td>
+          <td class="text-right" style="white-space:nowrap;">
+            <button class="btn btn-outline btn-sm" onclick="openUserModal('${escapeHtml(u.user_id)}')">Edit</button>
+            ${u.role === 'PENGHUNI' ? `<button class="btn btn-gold btn-sm" onclick="handleResetResidentPassword('${escapeHtml(u.user_id)}')">Reset Password</button>` : ''}
+            <button class="btn ${u.status === 'AKTIF' ? 'btn-danger' : 'btn-success'} btn-sm" onclick="handleToggleUser('${escapeHtml(u.user_id)}')">${u.status === 'AKTIF' ? 'Nonaktifkan' : 'Aktifkan'}</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function toggleUserRoomSelect() {
+    const isPenghuni = document.getElementById('fUserRole').value === 'PENGHUNI';
+    document.getElementById('fUserRoomWrap').classList.toggle('hidden', !isPenghuni);
+    document.getElementById('fUserRoom').required = isPenghuni;
+  }
+
+  function openUserModal(userId) {
+    document.getElementById('fUserId').value = '';
+    const roomSel = document.getElementById('fUserRoom');
+    roomSel.innerHTML = '<option value="">-- Pilih Kamar --</option>' + STATE.rooms.map(function(r) {
+      return '<option value="' + escapeHtml(r.room_id) + '">Kamar ' + escapeHtml(r.nomor_kamar) + (r.tenant ? ' (' + escapeHtml(r.tenant.nama) + ')' : ' [' + r.status + ']') + '</option>';
+    }).join('');
+
+    if (userId) {
+      const u = STATE.users.find(function(x) { return x.user_id === userId; });
+      if (!u) return;
+      document.getElementById('userFormTitle').textContent = 'Edit Akun — ' + u.username;
+      document.getElementById('fUserId').value = u.user_id;
+      document.getElementById('fUserUsername').value = u.username;
+      document.getElementById('fUserNama').value = u.nama;
+      document.getElementById('fUserRole').value = u.role;
+      document.getElementById('fUserRoom').value = u.room_id || '';
+      document.getElementById('fUserStatus').value = u.status;
+      document.getElementById('fUserPassword').value = '';
+      document.getElementById('fUserPassLabel').textContent = 'Password Baru (Kosongkan jika tidak diubah)';
+      document.getElementById('fUserPassword').required = false;
+    } else {
+      document.getElementById('userFormTitle').textContent = 'Tambah Akun Pengguna';
+      document.getElementById('fUserUsername').value = '';
+      document.getElementById('fUserNama').value = '';
+      document.getElementById('fUserRole').value = 'PENGHUNI';
+      document.getElementById('fUserRoom').value = '';
+      document.getElementById('fUserStatus').value = 'AKTIF';
+      document.getElementById('fUserPassword').value = '';
+      document.getElementById('fUserPassLabel').textContent = 'Password *';
+      document.getElementById('fUserPassword').required = true;
+    }
+    toggleUserRoomSelect();
+    openModal('userFormModal');
+  }
+
+  async function handleSaveUser(e) {
+    e.preventDefault();
+    const payload = {
+      user_id: document.getElementById('fUserId').value,
+      username: document.getElementById('fUserUsername').value.trim(),
+      nama: document.getElementById('fUserNama').value.trim(),
+      role: document.getElementById('fUserRole').value,
+      room_id: document.getElementById('fUserRoom').value,
+      password: document.getElementById('fUserPassword').value,
+      status: document.getElementById('fUserStatus').value
+    };
+    try {
+      const res = await callServer('saveUser', [STATE.token, payload], 'Menyimpan akun pengguna...');
+      closeModal('userFormModal');
+      showToast(res.message, 'success');
+      await refreshAllData();
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  }
+
+  async function handleToggleUser(userId) {
+    try {
+      const res = await callServer('toggleUserStatus', [STATE.token, userId], 'Mengubah status akun...');
+      showToast(res.message, 'success');
+      await refreshAllData();
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  }
+
+  function renderAdminLogs() {
+    const tbody = document.getElementById('adminLogsBody');
+    if (!STATE.logs.length) {
+      tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">Belum ada log aktivitas.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = STATE.logs.map(function(l) {
+      return `
+        <tr>
+          <td style="white-space:nowrap;">${escapeHtml(l.waktu)}</td>
+          <td><strong>${escapeHtml(l.user)}</strong></td>
+          <td><span class="badge badge-neutral">${escapeHtml(l.aktivitas)}</span></td>
+          <td>${escapeHtml(l.keterangan)}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+</script>
+</body>
+</html>
